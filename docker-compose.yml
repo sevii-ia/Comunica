@@ -1,0 +1,36 @@
+services:
+  mariadb:
+    image: mariadb:11.4
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpassword
+      MARIADB_DATABASE: moodle
+      MARIADB_USER: moodleuser
+      MARIADB_PASSWORD: moodlepassword
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+  moodle:
+    image: erseco/alpine-moodle:latest
+    ports:
+      - "8080:8080"
+    environment:
+      SITE_URL: http://localhost:8080
+      DB_TYPE: mariadb
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_NAME: moodle
+      DB_USER: moodleuser
+      DB_PASS: moodlepassword
+      MOODLE_USERNAME: admin
+      MOODLE_PASSWORD: AdminPassword123!
+      MOODLE_EMAIL: admin@example.com
+    volumes:
+      - moodledata:/var/www/moodledata
+      - ./incidencias:/var/www/html/public/local/incidencias
+    depends_on:
+      - mariadb
+
+volumes:
+  mariadb_data:
+  moodledata:
