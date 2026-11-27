@@ -31,6 +31,17 @@ services:
     depends_on:
       - mariadb
 
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: mariadb
+      PMA_USER: moodleuser
+      PMA_PASSWORD: moodlepassword
+    depends_on:
+      - mariadb
 volumes:
   mariadb_data:
   moodledata:

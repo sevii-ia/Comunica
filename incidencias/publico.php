@@ -7,119 +7,159 @@ $PAGE->set_url(new moodle_url('/local/incidencias/publico.php'));
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title('Reportar Incidencia');
 $PAGE->set_heading('Buzón de Incidencias');
-$PAGE->requires->css(new moodle_url('/local/incidencias/styles.css'));
+$PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112726]));
 
-$curso    = optional_param('curso', '', PARAM_TEXT);
-$grupo    = optional_param('grupo', '', PARAM_TEXT);
-$gravedad = optional_param('gravedad', '', PARAM_ALPHA);
+$codigo      = trim(optional_param('codigo', '', PARAM_ALPHANUMEXT));
+$perspectiva = optional_param('perspectiva', '', PARAM_ALPHA);
+$ocurrido    = optional_param('ocurrido', '', PARAM_ALPHANUMEXT);
+$confirmar   = optional_param('confirmar', 0, PARAM_BOOL);
 $enviado  = false;
 $error    = '';
 
-// 1. Buscar el grupo en base a los parámetros de la URL (?curso=curso1&grupo=A)
-$grouprecord = null;
-if ($grupo !== '') {
-    if ($curso !== '') {
-        $sql = "SELECT g.id, g.name, c.shortname AS cursosname
-                  FROM {groups} g
-                  JOIN {course} c ON c.id = g.courseid
-                 WHERE c.shortname = :curso
-                   AND (g.name = :grupo OR g.idnumber = :idnumber)";
-        $grouprecord = $DB->get_record_sql($sql, [
-            'curso'    => $curso,
-            'grupo'    => $grupo,
-            'idnumber' => $grupo,
-        ]);
-    } else {
-        $sql = "SELECT g.id, g.name, c.shortname AS cursosname
-                  FROM {groups} g
-                  JOIN {course} c ON c.id = g.courseid
-                 WHERE g.name = :grupo OR g.idnumber = :idnumber";
-        $records = $DB->get_records_sql($sql, [
-            'grupo'    => $grupo,
-            'idnumber' => $grupo,
-        ]);
-        if (!empty($records)) {
-            $grouprecord = reset($records);
-        }
-    }
+$ubicacionesdemo = [
+    'demo-aula-1' => 'Aula 1 (demostración)',
+    'demo-patio' => 'Patio (demostración)',
+    'demo-comedor' => 'Comedor (demostración)',
+];
+
+if ($codigo === '') {
+    $error = 'No se ha especificado un código Navilens válido (ej. ?codigo=demo-aula-1).';
 }
 
-if (!$grouprecord) {
-    $error = 'No se ha especificado una clase válida en el enlace (ej. ?curso=curso1&grupo=A).';
+$ubicacionlabel = $ubicacionesdemo[$codigo] ?? ('Código Navilens: ' . $codigo);
+
+$perspectivasvalidas = ['afectado', 'testigo'];
+$eventos = [
+    'afectado' => [
+        ['id' => 'reido', 'icono' => '😟', 'label' => 'Se ríen de mí'],
+        ['id' => 'agresion', 'icono' => '🫸', 'label' => 'Me pegan o empujan'],
+        ['id' => 'solo', 'icono' => '🧍', 'label' => 'Me dejan solo/a'],
+        ['id' => 'insultos', 'icono' => '⚔', 'label' => 'Me dicen cosas feas'],
+        ['id' => 'miedo', 'icono' => '〰', 'label' => 'Tengo miedo'],
+        ['id' => 'otra', 'icono' => '?', 'label' => 'Otra cosa'],
+    ],
+    'testigo' => [
+        ['id' => 'reido', 'icono' => '😟', 'label' => 'Se ríen de alguien'],
+        ['id' => 'agresion', 'icono' => '🫸', 'label' => 'Le pegan o empujan'],
+        ['id' => 'solo', 'icono' => '🧍', 'label' => 'Le dejan solo/a'],
+        ['id' => 'insultos', 'icono' => '⚔', 'label' => 'Le dicen cosas feas'],
+        ['id' => 'miedo', 'icono' => '〰', 'label' => 'Tiene miedo'],
+        ['id' => 'otra', 'icono' => '?', 'label' => 'Otra cosa'],
+    ],
+];
+
+if (!in_array($perspectiva, $perspectivasvalidas, true)) {
+    $perspectiva = '';
 }
 
-// URL base conservando siempre el curso y grupo actuales
+$eventosdisponibles = $perspectiva !== '' ? $eventos[$perspectiva] : [];
+$eventoids = array_column($eventosdisponibles, 'id');
+if (!in_array($ocurrido, $eventoids, true)) {
+    $ocurrido = '';
+}
+
+// Solo "Otra cosa" puede abrir la pantalla para añadir información.
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $ocurrido !== '' && $ocurrido !== 'otra') {
+    $ocurrido = '';
+}
+
+// URL base conservando siempre el código Navilens actual.
 $baseparams = [];
-if ($curso !== '') {
-    $baseparams['curso'] = $curso;
-}
-if ($grupo !== '') {
-    $baseparams['grupo'] = $grupo;
+if ($codigo !== '') {
+    $baseparams['codigo'] = $codigo;
 }
 $urlbase = new moodle_url('/local/incidencias/publico.php', $baseparams);
 
+$urlconparams = static function(array $params) use ($baseparams): string {
+    return (new moodle_url(
+        '/local/incidencias/publico.php',
+        array_merge($baseparams, $params)
+    ))->out(false);
+};
+
 // 2. Procesar envío del formulario (POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $grouprecord) {
-    $gravedad    = required_param('gravedad', PARAM_ALPHA);
-    $descripcion = trim(required_param('descripcion', PARAM_TEXT));
-    $anonimo     = optional_param('anonimo', 0, PARAM_INT);
-    $nombre      = trim(optional_param('nombre', '', PARAM_TEXT));
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '') {
+    $perspectiva = required_param('perspectiva', PARAM_ALPHA);
+    $ocurrido    = required_param('ocurrido', PARAM_ALPHANUMEXT);
+    $texto = trim(optional_param('descripcion', '', PARAM_TEXT));
 
-    $gravedadesvalidas = ['leve', 'moderada', 'grave'];
-    if (!in_array($gravedad, $gravedadesvalidas, true)) {
-        $gravedad = 'leve';
+    if (!in_array($perspectiva, $perspectivasvalidas, true)) {
+        $perspectiva = 'afectado';
     }
 
-    if (!$anonimo && $nombre !== '') {
-        $descripcion = "[Reportado por: {$nombre}] " . $descripcion;
+    $eventospost = $eventos[$perspectiva];
+    $eventopost = null;
+    foreach ($eventospost as $evento) {
+        if ($evento['id'] === $ocurrido) {
+            $eventopost = $evento;
+            break;
+        }
     }
 
-    if ($descripcion !== '') {
+    if (!$eventopost) {
+        $error = 'La opción seleccionada no es válida.';
+    }
+
+    if ($eventopost && ($ocurrido !== 'otra' || $confirmar)) {
         $record = new stdClass();
-        $record->groupid     = (int)$grouprecord->id;
-        $record->gravedad    = $gravedad;
-        $record->estado      = 'abierta';
-        $record->descripcion = $descripcion;
-        $record->userid      = isloggedin() && !isguestuser() ? $USER->id : null;
-        $record->teacherid   = null;
+        $record->ubicacion   = $codigo;
+        $record->motivo      = $perspectiva === 'afectado' ? 'Afectado' : 'Testigo';
+        $record->causa       = $eventopost['label'];
+        $record->texto       = $texto !== '' ? $texto : null;
         $record->timecreated = time();
 
-        $DB->insert_record('local_incidencias', $record);
+        $DB->insert_record('local_incidencias_navilens', $record);
         $enviado = true;
     }
 }
 
 // 3. Preparar contexto para la plantilla Mustache
-$claseetiqueta = $grouprecord
-    ? ($grouprecord->cursosname . ' - ' . format_string($grouprecord->name))
-    : '';
-
 $templatecontext = [
     'urlbase'       => $urlbase->out(false),
     'error'         => $error,
-    'claseetiqueta' => $claseetiqueta,
+    'ubicacionlabel' => $ubicacionlabel,
     'enviado'       => $enviado,
     'paso1'         => false,
     'paso2'         => false,
+    'paso3'         => false,
 ];
 
 if (!$error && !$enviado) {
-    if (in_array($gravedad, ['leve', 'moderada', 'grave'], true)) {
-        $colores = [
-            'grave'    => 'danger',
-            'moderada' => 'warning',
-            'leve'     => 'success',
-        ];
+    if ($perspectiva === '') {
+        $templatecontext['paso1'] = true;
+        $templatecontext['urlafectado'] = $urlconparams(['perspectiva' => 'afectado']);
+        $templatecontext['urltestigo'] = $urlconparams(['perspectiva' => 'testigo']);
+    } else if ($ocurrido === '') {
+        $templatecontext['paso2'] = true;
+        $templatecontext['perspectiva'] = $perspectiva;
+        $templatecontext['afectado'] = $perspectiva === 'afectado';
+        $templatecontext['testigo'] = $perspectiva === 'testigo';
+        $templatecontext['urlcambiarperspectiva'] = $urlbase->out(false);
+        $templatecontext['eventos'] = [];
 
-        $templatecontext['paso2']         = true;
-        $templatecontext['gravedad']      = $gravedad;
-        $templatecontext['gravedadlabel'] = strtoupper($gravedad);
-        $templatecontext['colorbadge']    = $colores[$gravedad];
+        foreach ($eventosdisponibles as $evento) {
+            $evento[$evento['id']] = true;
+            $evento['url'] = $urlconparams([
+                'perspectiva' => $perspectiva,
+                'ocurrido' => $evento['id'],
+            ]);
+            $templatecontext['eventos'][] = $evento;
+        }
     } else {
-        $templatecontext['paso1']       = true;
-        $templatecontext['urlgrave']    = (new moodle_url('/local/incidencias/publico.php', array_merge($baseparams, ['gravedad' => 'grave'])))->out(false);
-        $templatecontext['urlmoderada'] = (new moodle_url('/local/incidencias/publico.php', array_merge($baseparams, ['gravedad' => 'moderada'])))->out(false);
-        $templatecontext['urlleve']     = (new moodle_url('/local/incidencias/publico.php', array_merge($baseparams, ['gravedad' => 'leve'])))->out(false);
+        $templatecontext['paso3'] = true;
+        $templatecontext['perspectiva'] = $perspectiva;
+        $templatecontext['ocurrido'] = $ocurrido;
+        $templatecontext['afectado'] = $perspectiva === 'afectado';
+        $templatecontext['testigo'] = $perspectiva === 'testigo';
+        $templatecontext['urlcambiarperspectiva'] = $urlbase->out(false);
+        $templatecontext['urlcambiarocurrido'] = $urlconparams(['perspectiva' => $perspectiva]);
+
+        foreach ($eventosdisponibles as $evento) {
+            if ($evento['id'] === $ocurrido) {
+                $templatecontext['ocurridolabel'] = $evento['label'];
+                break;
+            }
+        }
     }
 }
 

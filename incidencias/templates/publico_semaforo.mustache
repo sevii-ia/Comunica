@@ -1,116 +1,150 @@
-<div class="container my-4" style="max-width: 680px;">
-
+<div class="faro-page{{#paso1}} faro-page--choice{{/paso1}}{{#paso3}} faro-page--details{{/paso3}}">
     {{#error}}
-        <div class="alert alert-danger text-center p-4 shadow-sm">
-            <h5>Enlace de clase no válido</h5>
-            <p class="mb-0">{{error}}</p>
+        <div class="faro-message faro-message-error">
+            <h3>No se ha podido registrar la incidencia</h3>
+            <p>{{error}}</p>
         </div>
     {{/error}}
 
     {{#enviado}}
-        <div class="alert alert-success text-center p-4 shadow-sm">
-            <h4 class="mb-2">Incidencia registrada correctamente</h4>
-            <p class="mb-3">Clase: <strong>{{claseetiqueta}}</strong>. El equipo docente ya puede revisarla.</p>
-            <a href="{{urlbase}}" class="btn btn-primary">Enviar otra incidencia</a>
+        <div class="faro-message faro-message-success">
+            <div class="faro-success-icon" aria-hidden="true">
+                <svg viewBox="0 0 96 96" focusable="false">
+                    <circle cx="48" cy="48" r="42" fill="#cfe2e7"/>
+                    <circle cx="34" cy="42" r="5" fill="#0b3b45"/>
+                    <circle cx="62" cy="42" r="5" fill="#0b3b45"/>
+                    <path d="M28 57c6 8 14 11 20 11s14-3 20-11" fill="none" stroke="#0b3b45" stroke-width="5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h3>¡Gracias!</h3>
+            <p><strong>Un profesor irá a arreglar el problema.</strong></p>
+            <p class="faro-success-note">Gracias por contarlo.</p>
+            <a href="{{urlbase}}" class="faro-button">Terminar</a>
         </div>
     {{/enviado}}
 
     {{#paso1}}
-        <div class="text-center mb-4">
-            <span class="badge bg-dark text-white mb-2 px-3 py-2">Clase: {{claseetiqueta}}</span>
-            <h3>¿Qué nivel de gravedad tiene la incidencia?</h3>
-            <p class="text-muted">Pulsa sobre el color del semáforo para continuar</p>
+        <div class="faro-header">
+            <div class="faro-progress" aria-label="Paso 1 de 3">
+                <span class="is-active"></span><span></span><span></span>
+            </div>
+            <h2>¿Te ha pasado a ti o lo has visto?</h2>
+            <p>Toca una opción.</p>
         </div>
 
-        <div class="semaforo-carcasa">
-            <a href="{{urlgrave}}" class="semaforo-luz luz-roja">
-                <span>GRAVE</span>
-                <small style="font-weight: 400;">Urgente</small>
+        <div class="faro-options faro-options-two">
+            <a href="{{urlafectado}}" class="faro-option">
+                <span class="faro-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 110 88" focusable="false">
+                        <rect x="4" y="4" width="102" height="80" rx="18" fill="#eef6f8" stroke="none"/>
+                        <circle cx="55" cy="27" r="11" fill="#0e7c86" stroke="none"/>
+                        <circle cx="48" cy="30" r="2.5" fill="#ef6a5a" stroke="none"/>
+                        <circle cx="62" cy="30" r="2.5" fill="#ef6a5a" stroke="none"/>
+                        <path d="M29 76c2-16 11-26 26-26s24 10 26 26Z" fill="#ef6a5a" stroke="none"/>
+                        <path d="M49 64c3-4 6-4 6-1 0-3 3-3 6 1-3 5-6 7-6 7s-3-2-6-7Z" fill="#fff" stroke="none"/>
+                    </svg>
+                </span>
+                <strong>A mí</strong>
+                <small>Me ha pasado</small>
             </a>
-            <a href="{{urlmoderada}}" class="semaforo-luz luz-amarilla">
-                <span>MODERADA</span>
-                <small style="font-weight: 400;">Media</small>
-            </a>
-            <a href="{{urlleve}}" class="semaforo-luz luz-verde">
-                <span>LEVE</span>
-                <small style="font-weight: 400;">Aviso</small>
+            <a href="{{urltestigo}}" class="faro-option">
+                <span class="faro-option-icon" aria-hidden="true">
+                    <svg viewBox="0 0 110 88" focusable="false">
+                        <rect x="4" y="4" width="102" height="80" rx="18" fill="#eef6f8" stroke="none"/>
+                        <circle cx="39" cy="27" r="9" fill="#ef6a5a" stroke="none"/>
+                        <path d="M20 76c2-14 9-23 19-23s17 9 19 23Z" fill="#ef6a5a" stroke="none"/>
+                        <circle cx="72" cy="27" r="11" fill="#0e7c86" stroke="none"/>
+                        <path d="M47 76c2-16 11-26 25-26s23 10 25 26Z" fill="#0e7c86" stroke="none"/>
+                        <circle cx="68" cy="30" r="2.5" fill="#ffd66b" stroke="none"/>
+                        <circle cx="76" cy="30" r="2.5" fill="#ffd66b" stroke="none"/>
+                    </svg>
+                </span>
+                <strong>A otra persona</strong>
+                <small>Lo he visto</small>
             </a>
         </div>
     {{/paso1}}
 
     {{#paso2}}
-        <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <div>
-                    <strong>{{claseetiqueta}}</strong>
-                    <span class="badge bg-{{colorbadge}} text-white ms-2 ml-2">{{gravedadlabel}}</span>
+        <div class="faro-header">
+            <div class="faro-progress" aria-label="Paso 2 de 3">
+                <span class="is-active"></span><span class="is-active"></span><span></span>
+            </div>
+            <h2>¿Qué ha pasado?</h2>
+            <p>Toca un dibujo.</p>
+        </div>
+
+        <form method="post" action="{{urlbase}}" class="faro-events-form">
+            <input type="hidden" name="perspectiva" value="{{perspectiva}}">
+            <div class="faro-event-list">
+            {{#eventos}}
+                <button type="submit" name="ocurrido" value="{{id}}" class="faro-event-option">
+                    <span class="faro-event-icon" aria-hidden="true">
+                        {{#reido}}<svg viewBox="0 0 80 64" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/><path d="M14 14h52v28H36l-10 10V42H14z" fill="#f7a29a"/><text x="40" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#0b3b45" font-family="sans-serif">ja ja</text></svg>{{/reido}}
+                        {{#agresion}}<svg viewBox="0 0 80 64" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/><path d="M14 34h34l-10-10M48 34l-10 10" stroke="#ef6a5a" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="62" cy="22" r="7" fill="#0e7c86"/><rect x="54" y="33" width="16" height="20" rx="7" fill="#0e7c86"/></svg>{{/agresion}}
+                        {{#solo}}<svg viewBox="0 0 80 64" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/><circle cx="40" cy="24" r="7" fill="#0e7c86"/><rect x="32" y="33" width="16" height="20" rx="7" fill="#0e7c86"/></svg>{{/solo}}
+                        {{#insultos}}<svg viewBox="0 0 80 64" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/><path d="M20 20l40 24M60 20L20 44" stroke="#ef6a5a" stroke-width="6" stroke-linecap="round"/></svg>{{/insultos}}
+                        {{#miedo}}<svg viewBox="0 0 80 64" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/><path d="M14 32q6-10 12 0t12 0t12 0t12 0" stroke="#0e7c86" stroke-width="5" fill="none"/></svg>{{/miedo}}
+                        {{#otra}}<svg viewBox="0 0 80 64" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/><text x="40" y="45" text-anchor="middle" font-size="30" font-weight="700" fill="#0e7c86" font-family="sans-serif">?</text></svg>{{/otra}}
+                    </span>
+                    <span>{{label}}</span>
+                </button>
+            {{/eventos}}
+            </div>
+        </form>
+
+        <div class="faro-navigation">
+            <a href="{{urlcambiarperspectiva}}" class="faro-back">← Cambiar respuesta</a>
+        </div>
+    {{/paso2}}
+
+    {{#paso3}}
+        <div class="faro-header">
+            <div class="faro-progress" aria-label="Paso 3 de 3">
+                <span class="is-active"></span><span class="is-active"></span><span class="is-active"></span>
+            </div>
+            <h2>Añadir información</h2>
+            <p>Este paso es opcional. Puedes escribir, dictar o enviar solo la opción elegida.</p>
+        </div>
+
+        <div class="faro-summary">
+            {{#afectado}}<strong>Afectado</strong>{{/afectado}}
+            {{#testigo}}<strong>Testigo</strong>{{/testigo}}
+            <span>{{ocurridolabel}}</span>
+        </div>
+
+        <form method="post" action="{{urlbase}}" class="faro-form">
+            <input type="hidden" name="perspectiva" value="{{perspectiva}}">
+            <input type="hidden" name="ocurrido" value="{{ocurrido}}">
+            <input type="hidden" name="confirmar" value="1">
+
+            <div class="faro-form-section">
+                <label for="txtDescripcion" class="faro-label">¿Quieres añadir algo más?</label>
+                <div class="faro-voice-row">
+                    <small id="estadoVoz">Puedes escribir o usar el micrófono.</small>
+                    <button type="button" id="btnVoz" class="faro-voice-button">🎤 Dictar</button>
                 </div>
-                <a href="{{urlbase}}" class="btn btn-sm btn-outline-secondary">Cambiar color</a>
+                <textarea name="descripcion" id="txtDescripcion" rows="4"
+                          placeholder="Escribe aquí más detalles (opcional)"></textarea>
             </div>
 
-            <div class="card-body">
-                <form method="post" action="{{urlbase}}">
-                    <input type="hidden" name="gravedad" value="{{gravedad}}">
+            <button type="submit" class="faro-submit">Enviar incidencia</button>
+        </form>
 
-                    <!-- Identificación opcional -->
-                    <div class="mb-3">
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="checkbox" id="checkAnonimo" name="anonimo" value="1" checked>
-                            <label class="form-check-label" for="checkAnonimo">
-                                Enviar de forma anónima
-                            </label>
-                        </div>
-                        <div id="bloqueNombre" style="display: none;">
-                            <input type="text" name="nombre" id="inputNombre" class="form-control"
-                                   placeholder="Escribe tu nombre (opcional)">
-                        </div>
-                    </div>
-
-                    <!-- Descripción + Dictado por voz -->
-                    <div class="mb-3">
-                        <div class="d-flex justify-content-between align-items-center mb-1">
-                            <label class="form-label font-weight-bold mb-0">Describe el problema *</label>
-                            <button type="button" id="btnVoz" class="btn btn-sm btn-outline-danger">
-                                🎤 Dictar por voz
-                            </button>
-                        </div>
-                        <small id="estadoVoz" class="text-muted d-block mb-2">
-                            Pulsa el micrófono para hablar y transcribir automáticamente al texto.
-                        </small>
-                        <textarea name="descripcion" id="txtDescripcion" class="form-control" rows="4"
-                                  placeholder="Explica qué ha ocurrido..." required></textarea>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary w-100">Enviar incidencia</button>
-                </form>
-            </div>
+        <div class="faro-navigation">
+            <a href="{{urlcambiarocurrido}}" class="faro-back">← Cambiar lo ocurrido</a>
         </div>
 
         <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const checkAnonimo = document.getElementById('checkAnonimo');
-            const bloqueNombre = document.getElementById('bloqueNombre');
-            const inputNombre  = document.getElementById('inputNombre');
-
-            checkAnonimo.addEventListener('change', function() {
-                if (this.checked) {
-                    bloqueNombre.style.display = 'none';
-                    inputNombre.value = '';
-                } else {
-                    bloqueNombre.style.display = 'block';
-                    inputNombre.focus();
-                }
-            });
-
-            const btnVoz         = document.getElementById('btnVoz');
-            const estadoVoz      = document.getElementById('estadoVoz');
+            const btnVoz = document.getElementById('btnVoz');
+            const estadoVoz = document.getElementById('estadoVoz');
             const txtDescripcion = document.getElementById('txtDescripcion');
-
             const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
             if (!SpeechRecognition) {
                 btnVoz.disabled = true;
-                estadoVoz.textContent = 'Tu navegador no soporta dictado por voz (usa Chrome o Edge).';
+                estadoVoz.textContent = 'Tu navegador no soporta dictado por voz.';
                 return;
             }
 
@@ -119,42 +153,32 @@
             recognition.interimResults = false;
             recognition.continuous = false;
 
-            let escuchando = false;
-
             btnVoz.addEventListener('click', function() {
-                if (escuchando) {
-                    recognition.stop();
-                    return;
-                }
                 recognition.start();
             });
 
             recognition.onstart = function() {
-                escuchando = true;
-                btnVoz.classList.remove('btn-outline-danger');
-                btnVoz.classList.add('btn-danger');
-                btnVoz.textContent = '⏹ Detener grabación';
-                estadoVoz.textContent = 'Escuchando... habla ahora.';
+                btnVoz.disabled = true;
+                btnVoz.textContent = '⏹ Escuchando...';
+                estadoVoz.textContent = 'Habla ahora.';
             };
 
             recognition.onresult = function(event) {
-                const textoTranscrito = event.results[0][0].transcript;
-                const separador = txtDescripcion.value.trim().length > 0 ? ' ' : '';
-                txtDescripcion.value += separador + textoTranscrito;
-                estadoVoz.textContent = 'Transcripción añadida correctamente.';
+                const texto = event.results[0][0].transcript;
+                const separador = txtDescripcion.value.trim() ? ' ' : '';
+                txtDescripcion.value += separador + texto;
+                estadoVoz.textContent = 'Texto añadido.';
             };
 
             recognition.onerror = function(event) {
-                estadoVoz.textContent = 'Error de micrófono: ' + event.error;
+                estadoVoz.textContent = 'No se pudo usar el micrófono: ' + event.error;
             };
 
             recognition.onend = function() {
-                escuchando = false;
-                btnVoz.classList.remove('btn-danger');
-                btnVoz.classList.add('btn-outline-danger');
-                btnVoz.textContent = '🎤 Dictar por voz';
+                btnVoz.disabled = false;
+                btnVoz.textContent = '🎤 Dictar';
             };
         });
         </script>
-    {{/paso2}}
+    {{/paso3}}
 </div>
