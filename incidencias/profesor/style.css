@@ -418,6 +418,10 @@
 .signal-cell--rojo,
 .signal-legend i.signal-cell--rojo        { background: #f49390; }
 
+.signal-cell--blanco,
+.signal-legend i.signal-cell--blanco      { background: #ffffff ; border: 1px solid #d6e6e9;
+}
+
 .signal-legend {
     display: flex;
     flex-wrap: wrap;

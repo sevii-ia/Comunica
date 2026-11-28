@@ -157,10 +157,12 @@ function local_incidencias_build_students($alumnosRaw, $config) {
 
         foreach ($alumno['semanas'] as $senal) {
             $semanas[] = [
-                'clase' => $config['clases'][$senal] ?? 'verde',
-                'titulo' => $senal
+                'clase' => $senal !== null
+                    ? ($config['clases'][$senal] ?? 'verde')
+                    : 'blanco',
+                'titulo' => $senal !== null
                     ? ($config['gravedades'][$senal] ?? 'Verde · Normal')
-                    : 'Verde · Sin incidencias registradas',
+                    : 'Sin incidencias registradas',
             ];
         }
 
