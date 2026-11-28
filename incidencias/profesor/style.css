@@ -855,3 +855,152 @@
         padding: 12px 4px;
     }
 }
+
+
+/* ==========================================================================
+   SEGUIMIENTO DEL PROFESOR · pantalla completa (profesor/seguimiento.php)
+   Misma receta que publico.php: #page empieza justo debajo del navbar,
+   ocupa el resto del alto y los contenedores de Moodle pierden márgenes.
+   Todo va con el prefijo body.faro-seguimiento-full (clase que añade
+   seguimiento.php), así gana a las reglas generales de style.css.
+   ========================================================================== */
+
+body.faro-seguimiento-full {
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden !important;
+    background: #eef6f8 !important;
+}
+
+body.faro-seguimiento-full #page,
+body.faro-seguimiento-full #page-wrapper,
+body.faro-seguimiento-full #page-content,
+body.faro-seguimiento-full #region-main-box,
+body.faro-seguimiento-full #region-main,
+body.faro-seguimiento-full .main-inner {
+    background: #eef6f8 !important;
+}
+
+/* Fuera: título, pie y botón de ayuda. El navbar de Moodle se queda. */
+body.faro-seguimiento-full #page-header,
+body.faro-seguimiento-full .activity-header,
+body.faro-seguimiento-full #page-footer,
+body.faro-seguimiento-full .footer-popover,
+body.faro-seguimiento-full .drawer-toggles {
+    display: none !important;
+}
+
+/* #page empieza justo debajo del navbar y scrollea por dentro (sin barra visible). */
+body.faro-seguimiento-full #page {
+    height: calc(100vh - var(--faro-nav, 61px));
+    height: calc(100dvh - var(--faro-nav, 61px));
+    min-height: 0;
+    margin: var(--faro-nav, 61px) 0 0 !important;
+    padding: 0 !important;
+    overflow: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+body.faro-seguimiento-full #page::-webkit-scrollbar {
+    display: none;
+}
+
+body.faro-seguimiento-full #topofscroll,
+body.faro-seguimiento-full #page-content,
+body.faro-seguimiento-full #region-main-box,
+body.faro-seguimiento-full #region-main,
+body.faro-seguimiento-full #region-main > [role="main"] {
+    width: 100% !important;
+    max-width: none !important;
+    min-height: 0;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0;
+    border-radius: 0;
+}
+
+body.faro-seguimiento-full #region-main {
+    flex: 0 0 100% !important;
+}
+
+body.faro-seguimiento-full #maincontent {
+    position: absolute;
+}
+
+/* Escena: ocupa todo el espacio, contenido centrado, sin caja ni bordes. */
+body.faro-seguimiento-full .faro-wrap {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: calc(100vh - var(--faro-nav, 61px));
+    min-height: calc(100dvh - var(--faro-nav, 61px));
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #eef6f8;
+    overflow-x: hidden;
+}
+
+body.faro-seguimiento-full .faro-wrap .faro-lti {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    background: transparent !important;
+}
+
+/* Barra: sin fondo ni borde, flotando arriba. Se mantiene el alumno / curso
+   a la izquierda y el botón "← Cambiar alumno" a la derecha. */
+body.faro-seguimiento-full .faro-bar {
+    position: absolute !important;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 14px 20px 0 !important;
+    pointer-events: none;
+}
+
+body.faro-seguimiento-full .faro-bar > * {
+    pointer-events: auto;
+}
+
+/* Pregunta y respuestas centradas en el espacio restante. */
+body.faro-seguimiento-full .faro-stage {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: none !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: clamp(88px, 12vh, 110px) 16px 8vh !important;
+}
+
+@media (max-width: 767px) {
+    body.faro-seguimiento-full .faro-bar {
+        padding: 12px 16px 0 !important;
+    }
+
+    body.faro-seguimiento-full .faro-stage {
+        padding-top: 124px !important;
+    }
+}

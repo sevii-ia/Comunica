@@ -93,6 +93,12 @@ $PAGE->add_body_class('faro-alumno-full');
 $csspath = __DIR__ . '/../profesor/style.css';$version = file_exists($csspath) ? filemtime($csspath) : 1;
 $PAGE->requires->css(new moodle_url('/local/incidencias/profesor/style.css', ['v' =>$version]));
 
+// CSS propio de la vista del alumno (pantalla completa), con cache-busting automático.
+$alumnocsspath = __DIR__ . '/style.css';
+$PAGE->requires->css(new moodle_url('/local/incidencias/alumno/style.css', [
+    'v' => file_exists($alumnocsspath) ? filemtime($alumnocsspath) : 1,
+]));
+
 $gruposLista = [];
 foreach ($gruposAlumno as $g) {$gruposLista[] = [
         'groupid'  => (int)$g->groupid,
@@ -115,8 +121,6 @@ $templatecontext = [
 ];
 
 echo $OUTPUT->header();
-// CSS de pantalla completa en línea: no depende de cachés ni del orden de las hojas de estilo.
-echo html_writer::tag('style', file_get_contents(__DIR__ . '/fullscreen.css'));
 // Altura real del navbar de Moodle para colocar el contenedor justo debajo.
 echo html_writer::script("(function(){var n=document.querySelector('nav.navbar');"
     . "var h=n?n.getBoundingClientRect().bottom:0;"

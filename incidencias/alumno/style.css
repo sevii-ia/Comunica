@@ -1,53 +1,102 @@
 /* Pantalla completa del alumno (alumno/crear.php).
-   El contenedor se fija al viewport justo debajo del navbar de Moodle,
-   así ignora cualquier margen, relleno o ancho máximo de los contenedores
-   del tema. */
-html, body.faro-alumno-full {
+   Misma receta que publico.php: #page se coloca justo debajo del navbar,
+   ocupa el resto del alto y los contenedores de Moodle pierden márgenes. */
+
+body.faro-alumno-full {
+    height: 100vh;
+    height: 100dvh;
     overflow: hidden !important;
     background: #eef6f8 !important;
 }
 
-/* Fuera lo que no sea el navbar y el plugin */
+body.faro-alumno-full #page,
+body.faro-alumno-full #page-wrapper,
+body.faro-alumno-full #page-content,
+body.faro-alumno-full #region-main-box,
+body.faro-alumno-full #region-main,
+body.faro-alumno-full .main-inner {
+    background: #eef6f8 !important;
+}
+
+/* Fuera: título, pie y botón de ayuda. El navbar de Moodle se queda. */
 body.faro-alumno-full #page-header,
-body.faro-alumno-full .secondary-navigation,
-body.faro-alumno-full .tertiary-navigation,
 body.faro-alumno-full .activity-header,
 body.faro-alumno-full #page-footer,
-body.faro-alumno-full .btn-footer-popover,
-body.faro-alumno-full [data-region="footer-container-popover"],
+body.faro-alumno-full .footer-popover,
 body.faro-alumno-full .drawer-toggles {
     display: none !important;
 }
 
-body.faro-alumno-full .faro-wrap--alumno {
-    position: fixed !important;
-    top: var(--faro-nav, 60px) !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    width: auto !important;
+/* #page empieza justo debajo del navbar y scrollea por dentro (sin barra visible). */
+body.faro-alumno-full #page {
+    height: calc(100vh - var(--faro-nav, 61px));
+    height: calc(100dvh - var(--faro-nav, 61px));
+    min-height: 0;
+    margin: var(--faro-nav, 61px) 0 0 !important;
+    padding: 0 !important;
+    overflow: auto;
+    overflow-x: hidden;
+    scrollbar-width: none;
+}
+
+body.faro-alumno-full #page::-webkit-scrollbar {
+    display: none;
+}
+
+body.faro-alumno-full #topofscroll,
+body.faro-alumno-full #page-content,
+body.faro-alumno-full #region-main-box,
+body.faro-alumno-full #region-main,
+body.faro-alumno-full #region-main > [role="main"] {
+    width: 100% !important;
     max-width: none !important;
+    min-height: 0;
     margin: 0 !important;
     padding: 0 !important;
-    z-index: 1000;
-    overflow-y: auto;
+    border: 0;
+    border-radius: 0;
+}
+
+body.faro-alumno-full #region-main {
+    flex: 0 0 100% !important;
+}
+
+body.faro-alumno-full #maincontent {
+    position: absolute;
+}
+
+/* Escena: ocupa todo el espacio, contenido centrado, sin caja ni bordes. */
+body.faro-alumno-full .faro-wrap--alumno {
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    max-width: none !important;
+    min-height: calc(100vh - var(--faro-nav, 61px));
+    min-height: calc(100dvh - var(--faro-nav, 61px));
+    left: auto !important;
+    right: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
     background: #eef6f8;
+    overflow-x: hidden;
 }
 
 body.faro-alumno-full .faro-wrap--alumno .faro-lti {
-    position: relative;
+    flex: 1;
     display: flex;
     flex-direction: column;
-    min-height: 100%;
-    height: 100%;
+    min-height: 0;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    background: #eef6f8 !important;
+    background: transparent !important;
 }
 
-/* Barra mínima: sin fondo ni borde, flotando arriba (solo botón volver / grupo) */
+/* Barra mínima: sin fondo ni borde, flotando arriba. Solo queda "← Mis registros"
+   (y el selector de grupo si el alumno tiene varios). */
 body.faro-alumno-full .faro-bar--minimal {
     position: absolute !important;
     top: 0;
@@ -68,7 +117,7 @@ body.faro-alumno-full .faro-bar--minimal > * {
     pointer-events: auto;
 }
 
-/* Pregunta y respuestas centradas en todo el espacio restante */
+/* Pregunta y respuestas centradas en el espacio restante. */
 body.faro-alumno-full .faro-stage {
     flex: 1;
     display: flex;
@@ -78,5 +127,5 @@ body.faro-alumno-full .faro-stage {
     width: 100%;
     max-width: none !important;
     margin: 0 !important;
-    padding: 64px 16px 24px !important;
+    padding: clamp(56px, 8vh, 72px) 16px 8vh !important;
 }
