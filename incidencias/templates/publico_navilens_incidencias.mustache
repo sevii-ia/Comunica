@@ -140,44 +140,156 @@
             const btnVoz = document.getElementById('btnVoz');
             const estadoVoz = document.getElementById('estadoVoz');
             const txtDescripcion = document.getElementById('txtDescripcion');
-            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const puedeGrabar = navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
 
-            if (!SpeechRecognition) {
+            if (!puedeGrabar) {
                 btnVoz.disabled = true;
-                estadoVoz.textContent = 'Tu navegador no soporta dictado por voz.';
+                estadoVoz.textContent = 'Tu navegador no permite grabar audio aquí.';
                 return;
             }
 
-            const recognition = new SpeechRecognition();
-            recognition.lang = 'es-ES';
-            recognition.interimResults = false;
-            recognition.continuous = false;
+            let grabadora = null;
+            let stream = null;
+            let fragmentos = [];
+            let contextoAudio = null;
+            let analizadorAudio = null;
+            let datosAudio = null;
+            let vigilanciaSilencio = null;
+            let ultimaVoz = 0;
+            const tiempoMaximoSilencio = 3000;
+            const umbralVoz = 0.025;
+            const tiposAudio = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'];
+            const tipoAudio = tiposAudio.find(function(tipo) {
+                return MediaRecorder.isTypeSupported(tipo);
+            }) || '';
 
-            btnVoz.addEventListener('click', function() {
-                recognition.start();
-            });
-
-            recognition.onstart = function() {
-                btnVoz.disabled = true;
-                btnVoz.textContent = '⏹ Escuchando...';
-                estadoVoz.textContent = 'Habla ahora.';
-            };
-
-            recognition.onresult = function(event) {
-                const texto = event.results[0][0].transcript;
+            function añadirTexto(texto) {
                 const separador = txtDescripcion.value.trim() ? ' ' : '';
                 txtDescripcion.value += separador + texto;
-                estadoVoz.textContent = 'Texto añadido.';
-            };
+            }
 
-            recognition.onerror = function(event) {
-                estadoVoz.textContent = 'No se pudo usar el micrófono: ' + event.error;
-            };
+            function detenerVigilanciaSilencio() {
+                if (vigilanciaSilencio) {
+                    cancelAnimationFrame(vigilanciaSilencio);
+                    vigilanciaSilencio = null;
+                }
+                if (contextoAudio) {
+                    contextoAudio.close();
+                    contextoAudio = null;
+                }
+                analizadorAudio = null;
+                datosAudio = null;
+            }
 
-            recognition.onend = function() {
-                btnVoz.disabled = false;
-                btnVoz.textContent = '🎤 Dictar';
-            };
+            function vigilarSilencio() {
+                if (!grabadora || grabadora.state !== 'recording' || !analizadorAudio) {
+                    return;
+                }
+
+                analizadorAudio.getByteTimeDomainData(datosAudio);
+                let suma = 0;
+                for (let indice = 0; indice < datosAudio.length; indice++) {
+                    const amplitud = (datosAudio[indice] - 128) / 128;
+                    suma += amplitud * amplitud;
+                }
+                const volumen = Math.sqrt(suma / datosAudio.length);
+
+                if (volumen >= umbralVoz) {
+                    ultimaVoz = Date.now();
+                } else if (Date.now() - ultimaVoz >= tiempoMaximoSilencio) {
+                    estadoVoz.textContent = 'Llevas 3 segundos sin hablar. Terminando...';
+                    grabadora.stop();
+                    return;
+                }
+
+                vigilanciaSilencio = requestAnimationFrame(vigilarSilencio);
+            }
+
+            btnVoz.addEventListener('click', async function() {
+                if (grabadora && grabadora.state === 'recording') {
+                    grabadora.stop();
+                    return;
+                }
+
+                try {
+                    stream = await navigator.mediaDevices.getUserMedia({audio: true});
+                    fragmentos = [];
+                    grabadora = tipoAudio ? new MediaRecorder(stream, {mimeType: tipoAudio}) : new MediaRecorder(stream);
+
+                    grabadora.ondataavailable = function(event) {
+                        if (event.data.size > 0) {
+                            fragmentos.push(event.data);
+                        }
+                    };
+
+                    grabadora.onstart = function() {
+                        btnVoz.textContent = '⏹ Parar';
+                        estadoVoz.textContent = 'Habla ahora. Se parará tras 3 segundos sin hablar.';
+                        contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
+                        analizadorAudio = contextoAudio.createAnalyser();
+                        analizadorAudio.fftSize = 2048;
+                        datosAudio = new Uint8Array(analizadorAudio.fftSize);
+                        const fuenteAudio = contextoAudio.createMediaStreamSource(stream);
+                        fuenteAudio.connect(analizadorAudio);
+                        ultimaVoz = Date.now();
+                        vigilarSilencio();
+                    };
+
+                    grabadora.onerror = function() {
+                        estadoVoz.textContent = 'No se pudo grabar. Puedes escribirlo a mano.';
+                    };
+
+                    grabadora.onstop = async function() {
+                        detenerVigilanciaSilencio();
+                        if (stream) {
+                            stream.getTracks().forEach(function(track) { track.stop(); });
+                        }
+
+                        btnVoz.disabled = true;
+                        btnVoz.textContent = '⏳ Transcribiendo...';
+                        estadoVoz.textContent = 'Transcribiendo...';
+
+                        const audio = new Blob(fragmentos, {type: tipoAudio || 'audio/webm'});
+                        const datos = new FormData();
+                        datos.append('audio', audio, 'grabacion.webm');
+
+                        try {
+                            const respuesta = await fetch('{{speechurl}}', {
+                                method: 'POST',
+                                body: datos,
+                            });
+                            const resultado = await respuesta.json();
+                            if (!respuesta.ok) {
+                                throw new Error(resultado.error || 'transcription');
+                            }
+
+                            if (resultado.text && resultado.text.trim()) {
+                                añadirTexto(resultado.text.trim());
+                                estadoVoz.textContent = 'Texto añadido.';
+                            } else {
+                                estadoVoz.textContent = 'No se ha entendido nada. Inténtalo otra vez.';
+                            }
+                        } catch (error) {
+                            estadoVoz.textContent = 'No se pudo transcribir. Puedes escribirlo a mano o intentarlo otra vez.';
+                        } finally {
+                            btnVoz.disabled = false;
+                            btnVoz.textContent = '🎤 Dictar';
+                            grabadora = null;
+                            fragmentos = [];
+                        }
+                    };
+
+                    grabadora.start();
+                } catch (error) {
+                    detenerVigilanciaSilencio();
+                    if (stream) {
+                        stream.getTracks().forEach(function(track) { track.stop(); });
+                    }
+                    estadoVoz.textContent = error.name === 'NotAllowedError'
+                        ? 'Permite el micrófono para usar el dictado.'
+                        : 'No se pudo iniciar el micrófono. Puedes escribirlo a mano.';
+                }
+            });
         });
         </script>
     {{/paso3}}

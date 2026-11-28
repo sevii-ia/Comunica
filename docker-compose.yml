@@ -42,6 +42,18 @@ services:
       PMA_PASSWORD: moodlepassword
     depends_on:
       - mariadb
+
+  speech:
+    build:
+      context: ./speech
+    environment:
+      WHISPER_MODEL: base
+      WHISPER_COMPUTE_TYPE: int8
+      WHISPER_DEVICE: cpu
+    volumes:
+      - whisper_cache:/root/.cache/huggingface
+
 volumes:
   mariadb_data:
   moodledata:
+  whisper_cache:

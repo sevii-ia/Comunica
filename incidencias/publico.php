@@ -7,7 +7,7 @@ $PAGE->set_url(new moodle_url('/local/incidencias/publico.php'));
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title('Reportar Incidencia');
 $PAGE->set_heading('Buzón de Incidencias');
-$PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112726]));
+$PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112728]));
 
 $codigo      = trim(optional_param('codigo', '', PARAM_ALPHANUMEXT));
 $perspectiva = optional_param('perspectiva', '', PARAM_ALPHA);
@@ -116,6 +116,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '') {
 // 3. Preparar contexto para la plantilla Mustache
 $templatecontext = [
     'urlbase'       => $urlbase->out(false),
+    'speechurl'     => (new moodle_url('/local/incidencias/speech.php'))->out(false),
     'error'         => $error,
     'ubicacionlabel' => $ubicacionlabel,
     'enviado'       => $enviado,

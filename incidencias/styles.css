@@ -47,6 +47,7 @@
     margin: var(--faro-nav) 0 0 !important;
     padding: 0 !important;
     overflow: auto;
+    overflow-x: hidden;
     scrollbar-width: none;
 }
 
@@ -97,6 +98,7 @@
     box-shadow: none !important;
     color: var(--faro-ink);
     font: 15px/1.5 "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    overflow-x: hidden;
 }
 
 .faro-page > * {
@@ -317,10 +319,25 @@
 .faro-back {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     min-height: 44px;
-    color: var(--faro-muted) !important;
+    padding: 0 18px;
+    border: 3px solid var(--faro-line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 0 var(--faro-card-line);
+    color: var(--faro-ink) !important;
     font-size: 16px;
-    text-decoration: underline !important;
+    font-weight: 700;
+    text-decoration: none !important;
+    transition: border-color .15s ease, background-color .15s ease;
+}
+
+.faro-back:hover,
+.faro-back:focus-visible {
+    border-color: var(--faro-teal);
+    background: #fff;
+    outline: 0;
 }
 
 /* ---------- Resumen (paso 3) ---------- */
@@ -553,18 +570,56 @@
 }
 
 @media (max-width: 560px) {
+    .faro-page {
+        padding: 24px 12px 32px;
+    }
+
+    .faro-header {
+        width: 100%;
+        margin-bottom: 18px;
+    }
+
+    .faro-header h2 {
+        font-size: clamp(26px, 7vw, 32px);
+    }
+
+    .faro-header p {
+        font-size: 16px;
+    }
+
+    .faro-progress {
+        gap: 7px;
+        margin-bottom: 12px;
+    }
+
+    .faro-progress span {
+        width: 11px;
+        height: 11px;
+    }
+
     .faro-event-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
     }
 
     .faro-event-option {
-        min-height: 150px;
-        font-size: 17px;
+        min-height: 164px;
+        gap: 6px;
+        padding: 8px 4px;
+        font-size: 16px;
+        line-height: 1.15;
+    }
+
+    .faro-event-icon,
+    .faro-event-icon svg {
+        width: 64px;
+        height: 52px;
     }
 
     .faro-options-two {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         max-width: 366px;
+        gap: 10px;
     }
 
     .faro-option {
@@ -580,6 +635,27 @@
         height: 78px;
     }
 
+    .faro-summary {
+        padding: 12px 14px;
+    }
+
+    .faro-form-section {
+        padding: 16px 14px;
+    }
+
+    .faro-label {
+        font-size: 20px;
+    }
+
+    .faro-form textarea {
+        min-height: 120px;
+    }
+
+    .faro-submit,
+    .faro-button {
+        width: 100%;
+    }
+
     .faro-page--choice > .faro-header,
     .faro-page--choice > .faro-options-two {
         transform: translateY(-30px);
@@ -588,5 +664,55 @@
     .faro-voice-row {
         align-items: flex-start;
         flex-direction: column;
+    }
+}
+
+@media (max-width: 360px) {
+    .faro-options-two {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 300px;
+    }
+
+    .faro-option {
+        min-height: 190px;
+    }
+
+    .faro-option-icon,
+    .faro-option-icon svg {
+        width: 88px;
+        height: 72px;
+    }
+
+    .faro-event-option {
+        min-height: 180px;
+        font-size: 15px;
+    }
+
+    .faro-event-icon,
+    .faro-event-icon svg {
+        width: 60px;
+        height: 48px;
+    }
+}
+
+@media (max-height: 620px) and (max-width: 700px) {
+    .faro-page {
+        justify-content: flex-start;
+        padding-top: 18px;
+    }
+
+    .faro-page--choice > .faro-header,
+    .faro-page--choice > .faro-options-two {
+        transform: none;
+    }
+
+    .faro-option {
+        min-height: 170px;
+    }
+
+    .faro-option-icon,
+    .faro-option-icon svg {
+        width: 82px;
+        height: 68px;
     }
 }
