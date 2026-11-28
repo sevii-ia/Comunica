@@ -16,5 +16,5 @@ throw new moodle_exception(
     'nopermissions',
     'error',
     new moodle_url('/'),
-    'usar el sistema de incidencias'
+    get_string('permission_incident_system', 'local_incidencias')
 );

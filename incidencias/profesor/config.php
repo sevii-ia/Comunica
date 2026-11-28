@@ -3,21 +3,21 @@
 function local_incidencias_get_config() {
     return [
         'estados' => [
-            'abierta'    => 'Pendiente',
-            'en_proceso' => 'En seguimiento',
-            'resuelta'   => 'Completado',
+            'abierta'    => get_string('status_pending', 'local_incidencias'),
+            'en_proceso' => get_string('status_inprogress', 'local_incidencias'),
+            'resuelta'   => get_string('status_resolved', 'local_incidencias'),
         ],
 
         'gravedades' => [
-            'grave'    => 'Rojo · Prioritario',
-            'moderada' => 'Amarillo · Observación',
-            'leve'     => 'Verde · Normal',
+            'grave'    => get_string('severity_red_priority', 'local_incidencias'),
+            'moderada' => get_string('severity_yellow_observation', 'local_incidencias'),
+            'leve'     => get_string('severity_green_normal', 'local_incidencias'),
         ],
 
         'colores' => [
-            'rojo'     => ['etiqueta' => 'Rojo · Prioritario', 'bd' => 'grave'],
-            'amarillo' => ['etiqueta' => 'Amarillo · Observación', 'bd' => 'moderada'],
-            'verde'    => ['etiqueta' => 'Verde · Normal', 'bd' => 'leve'],
+            'rojo'     => ['etiqueta' => get_string('severity_red_priority', 'local_incidencias'), 'bd' => 'grave'],
+            'amarillo' => ['etiqueta' => get_string('severity_yellow_observation', 'local_incidencias'), 'bd' => 'moderada'],
+            'verde'    => ['etiqueta' => get_string('severity_green_normal', 'local_incidencias'), 'bd' => 'leve'],
         ],
 
         'prioridad' => [

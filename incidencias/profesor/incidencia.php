@@ -52,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'invaliddata',
             'error',
             new moodle_url('/local/incidencias/profesor/incidencia.php', ['id' => $id]),
-            'El estado cambió o la transición solicitada no está permitida.'
+            get_string('status_transition_invalid', 'local_incidencias')
         );
     }
 
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'returncurso' => $returncurso,
                 'returncolor' => $returncolor,
             ]),
-            'El registro cambió. Recarga la página y vuelve a intentarlo.',
+            get_string('record_changed_retry', 'local_incidencias'),
             null,
             \core\output\notification::NOTIFY_WARNING
         );
@@ -82,7 +82,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'returncurso' => $returncurso,
             'returncolor' => $returncolor,
         ]),
-        'Estado actualizado correctamente.',
+        get_string('status_updated', 'local_incidencias'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
@@ -90,8 +90,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/incidencias/profesor/incidencia.php', ['id' => $id]));
-$PAGE->set_title('Gestionar incidencia');
-$PAGE->set_heading('Gestionar incidencia');
+$PAGE->set_title(get_string('incident_manage_title', 'local_incidencias'));
+$PAGE->set_heading(get_string('incident_manage_title', 'local_incidencias'));
 $csspath = __DIR__ . '/style.css';
 $PAGE->requires->css(new moodle_url('/local/incidencias/profesor/style.css', [
     'v' => file_exists($csspath) ? filemtime($csspath) : 1,
@@ -104,32 +104,32 @@ if (!empty($record->alumnoasociado)) {
     $student = trim($record->alumno_firstname . ' ' . $record->alumno_lastname);
 }
 $creator = !empty($record->profesorcreaincidencia)
-    ? 'Docente: ' . trim($record->prof_firstname . ' ' . $record->prof_lastname)
+    ? get_string('teacher_to_student', 'local_incidencias', trim($record->prof_firstname . ' ' . $record->prof_lastname))
     : (!empty($record->alumnocreaincidencia)
-        ? 'Alumno: ' . trim($record->alumno_firstname . ' ' . $record->alumno_lastname)
-        : 'No identificado');
-$student = $student ?: 'No identificado';
+        ? get_string('student_to_student', 'local_incidencias', trim($record->alumno_firstname . ' ' . $record->alumno_lastname))
+        : get_string('unidentified', 'local_incidencias'));
+$student = $student ?: get_string('unidentified', 'local_incidencias');
 $transitions = local_incidencias_allowed_transitions()[$record->estado] ?? [];
 
 echo $OUTPUT->header();
 echo html_writer::start_tag('main', ['class' => 'teacher-dashboard incident-detail', 'aria-labelledby' => 'incident-detail-title']);
-echo html_writer::tag('p', 'Historial y estado', ['class' => 'teacher-dashboard__eyebrow']);
-echo html_writer::tag('h2', 'Gestionar incidencia', ['id' => 'incident-detail-title']);
-echo html_writer::tag('p', 'Los cambios de estado quedan registrados y requieren acceso docente al curso.', ['class' => 'teacher-dashboard__subtitle']);
+echo html_writer::tag('p', get_string('incident_history_status', 'local_incidencias'), ['class' => 'teacher-dashboard__eyebrow']);
+echo html_writer::tag('h2', get_string('incident_manage_title', 'local_incidencias'), ['id' => 'incident-detail-title']);
+echo html_writer::tag('p', get_string('incident_manage_subtitle', 'local_incidencias'), ['class' => 'teacher-dashboard__subtitle']);
 
 $details = [
-    'Alumno' => $student,
-    'Curso' => (string)($record->cursosname ?: $record->cursofullname),
-    'Creada' => userdate($record->timecreated, '%d/%m/%Y %H:%M'),
-    'Estado actual' => local_incidencias_status_label($record->estado),
-    'Gravedad' => ucfirst((string)$record->gravedad),
-    'Creador' => $creator,
+    get_string('student', 'local_incidencias') => $student,
+    get_string('course', 'local_incidencias') => (string)($record->cursosname ?: $record->cursofullname),
+    get_string('created', 'local_incidencias') => userdate($record->timecreated, '%d/%m/%Y %H:%M'),
+    get_string('current_status', 'local_incidencias') => local_incidencias_status_label($record->estado),
+    get_string('severity', 'local_incidencias') => local_incidencias_severity_label((string)$record->gravedad),
+    get_string('creator', 'local_incidencias') => $creator,
 ];
 if (!empty($record->timemodified)) {
-    $details['Último cambio'] = userdate($record->timemodified, '%d/%m/%Y %H:%M');
+    $details[get_string('last_change', 'local_incidencias')] = userdate($record->timemodified, '%d/%m/%Y %H:%M');
 }
 if (!empty($record->timeresolved)) {
-    $details['Resuelta'] = userdate($record->timeresolved, '%d/%m/%Y %H:%M');
+    $details[get_string('resolved_at', 'local_incidencias')] = userdate($record->timeresolved, '%d/%m/%Y %H:%M');
 }
 echo html_writer::start_tag('dl', ['class' => 'incident-detail__facts']);
 foreach ($details as $label => $value) {
@@ -137,10 +137,10 @@ foreach ($details as $label => $value) {
     echo html_writer::tag('dd', local_incidencias_escape_plain($value));
 }
 echo html_writer::end_tag('dl');
-echo html_writer::tag('h3', 'Texto e historial');
+echo html_writer::tag('h3', get_string('incident_text_history', 'local_incidencias'));
 echo html_writer::tag('div', format_text((string)$record->incidencias, FORMAT_PLAIN), ['class' => 'incident-detail__text']);
 
-echo html_writer::tag('h3', 'Acciones');
+echo html_writer::tag('h3', get_string('incident_actions', 'local_incidencias'));
 echo html_writer::start_div('incident-detail__actions');
 foreach ($transitions as $transition) {
     $form = html_writer::start_tag('form', [
@@ -160,7 +160,7 @@ foreach ($transitions as $transition) {
     echo $form;
 }
 if (empty($transitions)) {
-    echo html_writer::tag('p', 'No hay transiciones disponibles para este estado.', ['class' => 'dashboard-panel__note']);
+    echo html_writer::tag('p', get_string('incident_no_transitions', 'local_incidencias'), ['class' => 'dashboard-panel__note']);
 }
 echo html_writer::end_div();
 echo html_writer::link(
@@ -168,7 +168,7 @@ echo html_writer::link(
         'cursoid' => $returncurso,
         'color' => $returncolor,
     ]),
-    'Volver al panel',
+    get_string('back_to_panel', 'local_incidencias'),
     ['class' => 'alert-row__action']
 );
 echo html_writer::end_tag('main');

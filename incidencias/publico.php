@@ -32,9 +32,10 @@ $context = context_system::instance();
 $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/incidencias/publico.php'));
 $PAGE->set_pagelayout('standard');
-$PAGE->set_title('Reportar Incidencia');
-$PAGE->set_heading('Buzón de Incidencias');
+$PAGE->set_title(get_string('public_page_title', 'local_incidencias'));
+$PAGE->set_heading(get_string('public_page_heading', 'local_incidencias'));
 $PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112728]));
+local_incidencias_require_js_strings();
 
 $codigo      = trim(optional_param('codigo', '', PARAM_RAW_TRIMMED));
 $perspectiva = optional_param('perspectiva', '', PARAM_RAW_TRIMMED);
@@ -44,14 +45,14 @@ $enviado  = false;
 $error    = '';
 
 if ($publicratelimited) {
-    $error = 'Demasiadas solicitudes. Inténtalo de nuevo más tarde.';
+    $error = get_string('public_rate_limited', 'local_incidencias');
 } else if ($publicrequesttoolarge) {
-    $error = 'La solicitud es demasiado grande.';
+    $error = get_string('public_request_too_large', 'local_incidencias');
 }
 
 // This is syntactic validation only; no NaviLens registry/authenticity check exists here.
 if ($codigo !== '' && !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,99}\z/D', $codigo)) {
-    $error = 'El codigo Navilens no tiene un formato valido.';
+    $error = get_string('public_invalid_code', 'local_incidencias');
     if ($publicerrorstatus === 200) {
         $publicerrorstatus = 400;
     }
@@ -61,7 +62,7 @@ if (core_text::strlen($codigo) > 100) {
     if ($publicerrorstatus === 200) {
         $publicerrorstatus = 400;
     }
-    $error = 'El código Navilens no puede superar los 100 caracteres.';
+    $error = get_string('public_code_too_long', 'local_incidencias');
 }
 
 if ($publicpost && $error !== '' && $publicerrorstatus === 200) {
@@ -69,19 +70,20 @@ if ($publicpost && $error !== '' && $publicerrorstatus === 200) {
 }
 
 $ubicacionesdemo = [
-    'demo-aula-1' => 'Aula 1 (demostración)',
-    'demo-patio' => 'Patio (demostración)',
-    'demo-comedor' => 'Comedor (demostración)',
+    'demo-aula-1' => get_string('demo_classroom', 'local_incidencias'),
+    'demo-patio' => get_string('demo_playground', 'local_incidencias'),
+    'demo-comedor' => get_string('demo_dining', 'local_incidencias'),
 ];
 
 if ($codigo === '') {
     if ($publicerrorstatus === 200) {
         $publicerrorstatus = 400;
     }
-    $error = 'No se ha especificado un código Navilens válido (ej. ?codigo=demo-aula-1).';
+    $error = get_string('public_code_missing', 'local_incidencias');
 }
 
-$ubicacionlabel = $ubicacionesdemo[$codigo] ?? ('Código Navilens: ' . $codigo);
+$ubicacionlabel = $ubicacionesdemo[$codigo]
+    ?? get_string('public_code_label', 'local_incidencias', $codigo);
 
 if ($publicpost && $error !== '' && $publicerrorstatus === 200) {
     $publicerrorstatus = 400;
@@ -90,20 +92,20 @@ if ($publicpost && $error !== '' && $publicerrorstatus === 200) {
 $perspectivasvalidas = ['afectado', 'testigo'];
 $eventos = [
     'afectado' => [
-        ['id' => 'reido', 'icono' => '😟', 'label' => 'Se ríen de mí'],
-        ['id' => 'agresion', 'icono' => '🫸', 'label' => 'Me pegan o empujan'],
-        ['id' => 'solo', 'icono' => '🧍', 'label' => 'Me dejan solo/a'],
-        ['id' => 'insultos', 'icono' => '⚔', 'label' => 'Me dicen cosas feas'],
-        ['id' => 'miedo', 'icono' => '〰', 'label' => 'Tengo miedo'],
-        ['id' => 'otra', 'icono' => '?', 'label' => 'Otra cosa'],
+        ['id' => 'reido', 'icono' => '😟', 'label' => get_string('public_event_laughed_at_me', 'local_incidencias')],
+        ['id' => 'agresion', 'icono' => '🫸', 'label' => get_string('public_event_pushed_me', 'local_incidencias')],
+        ['id' => 'solo', 'icono' => '🧍', 'label' => get_string('public_event_left_me_alone', 'local_incidencias')],
+        ['id' => 'insultos', 'icono' => '⚔', 'label' => get_string('public_event_insults', 'local_incidencias')],
+        ['id' => 'miedo', 'icono' => '〰', 'label' => get_string('public_event_afraid', 'local_incidencias')],
+        ['id' => 'otra', 'icono' => '?', 'label' => get_string('public_event_other', 'local_incidencias')],
     ],
     'testigo' => [
-        ['id' => 'reido', 'icono' => '😟', 'label' => 'Se ríen de alguien'],
-        ['id' => 'agresion', 'icono' => '🫸', 'label' => 'Le pegan o empujan'],
-        ['id' => 'solo', 'icono' => '🧍', 'label' => 'Le dejan solo/a'],
-        ['id' => 'insultos', 'icono' => '⚔', 'label' => 'Le dicen cosas feas'],
-        ['id' => 'miedo', 'icono' => '〰', 'label' => 'Tiene miedo'],
-        ['id' => 'otra', 'icono' => '?', 'label' => 'Otra cosa'],
+        ['id' => 'reido', 'icono' => '😟', 'label' => get_string('public_event_laughed_at_someone', 'local_incidencias')],
+        ['id' => 'agresion', 'icono' => '🫸', 'label' => get_string('public_event_pushed_someone', 'local_incidencias')],
+        ['id' => 'solo', 'icono' => '🧍', 'label' => get_string('public_event_left_someone_alone', 'local_incidencias')],
+        ['id' => 'insultos', 'icono' => '⚔', 'label' => get_string('public_event_insults_someone', 'local_incidencias')],
+        ['id' => 'miedo', 'icono' => '〰', 'label' => get_string('public_event_someone_afraid', 'local_incidencias')],
+        ['id' => 'otra', 'icono' => '?', 'label' => get_string('public_event_other', 'local_incidencias')],
     ],
 ];
 
@@ -128,8 +130,6 @@ if ($codigo !== '') {
     $baseparams['codigo'] = $codigo;
 }
 $urlbase = new moodle_url('/local/incidencias/publico.php', $baseparams);
-$speechenabled = local_incidencias_speech_service_url() !== '';
-
 $urlconparams = static function(array $params) use ($baseparams): string {
     return (new moodle_url(
         '/local/incidencias/publico.php',
@@ -150,12 +150,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '' && $error === '') {
         10000
     );
     if (core_text::strlen($texto) > $maxtextlength) {
-        $error = 'La descripcion es demasiado larga.';
+        $error = get_string('public_description_too_long', 'local_incidencias');
         $publicerrorstatus = 413;
     }
 
     if (!in_array($perspectiva, $perspectivasvalidas, true)) {
-        $error = 'La perspectiva seleccionada no es valida.';
+        $error = get_string('public_invalid_perspective', 'local_incidencias');
         $publicerrorstatus = 400;
     }
 
@@ -169,7 +169,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '' && $error === '') {
     }
 
     if (!$eventopost) {
-        $error = 'La opción seleccionada no es válida.';
+        $error = get_string('public_invalid_option', 'local_incidencias');
     }
 
     if (!$eventopost) {
@@ -183,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '' && $error === '') {
             'ocurrido' => $ocurrido,
             'texto' => $texto,
         ])) {
-            $error = 'Esta solicitud ya fue recibida recientemente.';
+            $error = get_string('public_duplicate_request', 'local_incidencias');
             $publicerrorstatus = 409;
         }
     }
@@ -191,7 +191,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '' && $error === '') {
     if ($eventopost && ($ocurrido !== 'otra' || $confirmar) && $error === '') {
         $record = new stdClass();
         $record->ubicacion   = $codigo;
-        $record->motivo      = $perspectiva === 'afectado' ? 'Afectado' : 'Testigo';
+        $record->motivo      = $perspectiva === 'afectado'
+            ? get_string('public_affected', 'local_incidencias')
+            : get_string('public_witness', 'local_incidencias');
         $record->causa       = $eventopost['label'];
         $record->texto       = $texto !== '' ? $texto : null;
         $record->timecreated = time();
@@ -211,9 +213,8 @@ if ($publicerrorstatus !== 200) {
 
 // 3. Preparar contexto para la plantilla Mustache
 $templatecontext = [
+    'contentlang'   => current_language(),
     'urlbase'       => $urlbase->out(false),
-    'speechenabled' => $speechenabled,
-    'speechurl'     => (new moodle_url('/local/incidencias/speech.php'))->out(false),
     'error'         => $error,
     'ubicacionlabel' => $ubicacionlabel,
     'enviado'       => $enviado,

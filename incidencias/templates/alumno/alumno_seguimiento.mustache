@@ -3,6 +3,8 @@
 
 <div class="faro-wrap faro-wrap--alumno"
      id="faro-alumno-app"
+     lang="{{contentlang}}"
+     data-content-locale="{{contentlang}}"
      data-action-url="{{actionurl}}"
      data-sesskey="{{sesskey}}"
      data-cursoid="{{cursoid}}">
@@ -10,14 +12,14 @@
     <div class="faro-lti">
         <div class="faro-bar faro-bar--minimal">
             {{#tienecursos}}
-                <label class="faro-sr-only" for="faro-course-select">Curso</label>
+                <label class="faro-sr-only" for="faro-course-select">{{#str}}course, local_incidencias{{/str}}</label>
                 <select id="faro-course-select" class="custom-select custom-select-sm" style="max-width:260px;">
                     {{#cursos}}
                         <option value="{{courseid}}">{{label}}</option>
                     {{/cursos}}
                 </select>
             {{/tienecursos}}
-            <a href="{{volverurl}}" class="btn btn-outline-secondary btn-sm ml-auto">← Mis registros</a>
+            <a href="{{volverurl}}" class="btn btn-outline-secondary btn-sm ml-auto">← {{#str}}my_records, local_incidencias{{/str}}</a>
         </div>
 
         <div class="faro-stage" id="faro-alumno-stage" role="region" aria-labelledby="faro-alumno-title"></div>
@@ -36,6 +38,8 @@
         sesskey:   app.dataset.sesskey,
         cursoid:   app.dataset.cursoid
     };
+    const t = key => M.util.get_string(key, "local_incidencias");
+    const ta = (key, value) => M.util.get_string(key, "local_incidencias", value);
 
     if (courseSelect) {
         courseSelect.value = cfg.cursoid;
@@ -78,30 +82,30 @@
     };
 
     const ADULTS = [
-        ["tutora", "Mi tutor/a"],
-        ["orient", "Orientación"],
-        ["familia", "Mi familia"]
+        ["tutora", t("student_adult_tutor")],
+        ["orient", t("student_adult_orientation")],
+        ["familia", t("student_adult_family")]
     ];
 
     const FLOW = {
         verde: [
-            { q: "¡Qué bien! ¿Qué te ha ido bien hoy?", key: "bien", opts: [["jugar", "Jugar"], ["amigos", "Estar con mis amigos"], ["aprender", "Aprender algo"], ["casa", "Algo de casa"]] },
-            { q: "En el recreo, ¿con quién has estado?", key: "recreo", opts: [["amigos", "Con amigos"], ["solo", "Solo o sola"], ["clase", "No he salido"]] },
-            { q: "¿Quieres hablar con alguien?", key: "hablar", opts: [...ADULTS, ["no", "No, gracias"]] }
+            { q: t("student_q_good"), key: "bien", opts: [["jugar", t("student_option_play")], ["amigos", t("student_option_friends")], ["aprender", t("student_option_learn")], ["casa", t("student_option_home")]] },
+            { q: t("student_q_recess_with"), key: "recreo", opts: [["amigos", t("student_option_friends")], ["solo", t("student_option_alone")], ["clase", t("student_option_did_not_go_out")]] },
+            { q: t("student_q_talk"), key: "hablar", opts: [...ADULTS, ["no", t("student_option_no_thanks")]] }
         ],
         amarillo: [
-            { q: "¿Dónde te has sentido regular?", hint: "Toca un dibujo.", key: "donde", opts: [["clase", "En clase"], ["patio", "En el patio"], ["pasillo", "En el pasillo"], ["comedor", "En el comedor"], ["bus", "En el autobús"], ["casa", "En casa"]] },
-            { q: "¿Qué ha pasado?", key: "que", opts: [["solo", "Me he sentido solo/a"], ["risa", "Se han reído de mí"], ["pelea", "Una discusión"], ["nervios", "Estoy nervioso/a"], ["cansado", "Estoy cansado/a"], ["nose", "No lo sé"]] },
-            { q: "En el recreo, ¿con quién has estado?", key: "recreo", opts: [["amigos", "Con amigos"], ["solo", "Solo o sola"], ["clase", "No he salido"]] },
-            { q: "¿Quieres hablar con alguien?", key: "hablar", opts: [...ADULTS, ["no", "No, gracias"]] }
+            { q: t("student_q_regular"), hint: t("student_hint_drawing"), key: "donde", opts: [["clase", t("student_option_class")], ["patio", t("student_option_playground")], ["pasillo", t("student_option_hall")], ["comedor", t("student_option_dining")], ["bus", t("student_option_bus")], ["casa", t("student_option_home_place")]] },
+            { q: t("student_q_what_happened"), key: "que", opts: [["solo", t("student_option_alone")], ["risa", t("student_option_laugh")], ["pelea", t("student_option_argument")], ["nervios", t("student_option_nervous")], ["cansado", t("student_option_tired")], ["nose", t("student_option_dont_know")]] },
+            { q: t("student_q_recess_with"), key: "recreo", opts: [["amigos", t("student_option_friends")], ["solo", t("student_option_alone")], ["clase", t("student_option_did_not_go_out")]] },
+            { q: t("student_q_talk"), key: "hablar", opts: [...ADULTS, ["no", t("student_option_no_thanks")]] }
         ],
         rojo_contar: [
-            { q: "¿Qué pasa?", key: "que", opts: [["risa", "Se ríen de mí"], ["empujon", "Me pegan o empujan"], ["solo", "Me dejan solo/a"], ["pelea", "Me dicen cosas feas"], ["nervios", "Tengo miedo"], ["nose", "Otra cosa"]] },
-            { q: "¿Dónde pasa?", key: "donde", opts: [["clase", "En clase"], ["patio", "En el patio"], ["pasillo", "En el pasillo"], ["comedor", "En el comedor"], ["bus", "En el autobús"], ["casa", "Fuera del cole"]] },
-            { q: "¿A quién se lo contamos?", key: "hablar", opts: ADULTS }
+            { q: t("student_q_what_now"), key: "que", opts: [["risa", t("student_option_laugh")], ["empujon", t("student_option_push")], ["solo", t("student_option_alone")], ["pelea", t("student_option_insults")], ["nervios", t("student_option_afraid")], ["nose", t("student_option_something_else")]] },
+            { q: t("student_q_where_now"), key: "donde", opts: [["clase", t("student_option_class")], ["patio", t("student_option_playground")], ["pasillo", t("student_option_hall")], ["comedor", t("student_option_dining")], ["bus", t("student_option_bus")], ["casa", t("student_option_home_place")]] },
+            { q: t("student_q_tell_who"), key: "hablar", opts: ADULTS }
         ],
         rojo_adulto: [
-            { q: "¿Con quién quieres hablar hoy?", key: "hablar", opts: ADULTS }
+            { q: t("student_q_talk"), key: "hablar", opts: ADULTS }
         ]
     };
 
@@ -115,26 +119,26 @@
     function construirHistoriaAlumno() {
         const partes = [];
         if (S.color === "verde") {
-            partes.push("Me encuentro bien.");
-            if (S.labels.bien) partes.push("Lo que ha ido bien: " + S.labels.bien + ".");
-            if (S.labels.recreo) partes.push("En el recreo he estado: " + S.labels.recreo + ".");
-            if (S.labels.hablar) partes.push("Hablar con alguien: " + S.labels.hablar + ".");
+            partes.push(t("student_summary_good"));
+            if (S.labels.bien) partes.push(ta("student_summary_good_detail", S.labels.bien));
+            if (S.labels.recreo) partes.push(ta("student_summary_recess", S.labels.recreo));
+            if (S.labels.hablar) partes.push(ta("student_summary_talk", S.labels.hablar));
         } else if (S.color === "amarillo") {
-            partes.push("Me siento regular.");
-            if (S.labels.donde) partes.push("Dónde: " + S.labels.donde + ".");
-            if (S.labels.que) partes.push("Qué ha pasado: " + S.labels.que + ".");
-            if (S.labels.recreo) partes.push("En el recreo he estado: " + S.labels.recreo + ".");
-            if (S.labels.hablar) partes.push("Hablar con alguien: " + S.labels.hablar + ".");
+            partes.push(t("student_summary_regular"));
+            if (S.labels.donde) partes.push(ta("student_summary_where", S.labels.donde));
+            if (S.labels.que) partes.push(ta("student_summary_what", S.labels.que));
+            if (S.labels.recreo) partes.push(ta("student_summary_recess", S.labels.recreo));
+            if (S.labels.hablar) partes.push(ta("student_summary_talk", S.labels.hablar));
         } else if (S.color === "rojo") {
-            partes.push("Necesito apoyo hoy (Mal).");
+            partes.push(t("student_summary_support"));
             if (S.end === "tranquilo") {
-                partes.push("Necesito ir a un sitio tranquilo.");
+                partes.push(t("student_summary_quiet"));
             } else if (S.end === "ahora_no") {
-                partes.push("Ahora mismo prefiero no hablar, pero aviso de que no estoy bien.");
+                partes.push(t("student_summary_not_now"));
             } else {
-                if (S.labels.que) partes.push("Qué me pasa: " + S.labels.que + ".");
-                if (S.labels.donde) partes.push("Dónde ocurre: " + S.labels.donde + ".");
-                if (S.labels.hablar) partes.push("Quiero contárselo a: " + S.labels.hablar + ".");
+                if (S.labels.que) partes.push(ta("student_summary_what", S.labels.que));
+                if (S.labels.donde) partes.push(ta("student_summary_where", S.labels.donde));
+                if (S.labels.hablar) partes.push(ta("student_summary_tell", S.labels.hablar));
             }
         }
         return partes.join(" ");
@@ -143,28 +147,28 @@
     function stepView() {
         if (!S.color) {
             return `
-                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">¿Cómo te encuentras hoy?</h1>
-                <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 Escuchar</button>
-                <p class="faro-hint">Toca una cara.</p>
+                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">${t("student_today_title")}</h1>
+                <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 ${t("action_listen")}</button>
+                <p class="faro-hint">${t("student_hint_face")}</p>
                 <div class="faro-faces">
-                    <button type="button" class="faro-face" data-c="verde" data-g="leve">${G}Bien</button>
-                    <button type="button" class="faro-face" data-c="amarillo" data-g="moderada">${Y}Regular</button>
-                    <button type="button" class="faro-face" data-c="rojo" data-g="grave">${R}Mal</button>
+                    <button type="button" class="faro-face" data-c="verde" data-g="leve">${G}${t("severity_green_short")}</button>
+                    <button type="button" class="faro-face" data-c="amarillo" data-g="moderada">${Y}${t("severity_yellow_short")}</button>
+                    <button type="button" class="faro-face" data-c="rojo" data-g="grave">${R}${t("severity_red_short")}</button>
                 </div>`;
         }
 
         if (S.color === "rojo" && !S.flow) {
             return `
-                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">Gracias por decírnoslo.</h1>
-                <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 Escuchar</button>
-                <p class="faro-hint">Estamos contigo. Elige qué necesitas.</p>
+                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">${t("student_title_thanks_short")}</h1>
+                <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 ${t("action_listen")}</button>
+                <p class="faro-hint">${t("student_hint_support")}</p>
                 <div class="faro-opts" style="grid-template-columns:minmax(0,1fr);max-width:520px">
-                    <button type="button" class="faro-opt big" data-f="rojo_adulto">${I.tutora}Quiero hablar con un adulto hoy</button>
-                    <button type="button" class="faro-opt big" data-f="tranquilo">${I.tranquilo}Necesito un sitio tranquilo</button>
-                    <button type="button" class="faro-opt big" data-f="rojo_contar">${I.contar}Quiero contar qué pasa</button>
-                    <button type="button" class="faro-opt big soft" data-f="ahora_no">${I.no}Ahora no</button>
+                    <button type="button" class="faro-opt big" data-f="rojo_adulto">${I.tutora}${t("student_option_talk_adult")}</button>
+                    <button type="button" class="faro-opt big" data-f="tranquilo">${I.tranquilo}${t("student_option_quiet_place")}</button>
+                    <button type="button" class="faro-opt big" data-f="rojo_contar">${I.contar}${t("student_option_tell_what")}</button>
+                    <button type="button" class="faro-opt big soft" data-f="ahora_no">${I.no}${t("student_option_not_now")}</button>
                 </div>
-                <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">Volver</button></div>`;
+                <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">${t("action_back")}</button></div>`;
         }
 
         const f = FLOW[S.flow];
@@ -172,33 +176,33 @@
         return `
             ${dots(S.step, f.length)}
             <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">${esc(st.q)}</h1>
-            <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 Escuchar</button>
-            <p class="faro-hint">${esc(st.hint || "Toca un dibujo.")}</p>
+            <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 ${t("action_listen")}</button>
+            <p class="faro-hint">${esc(st.hint || t("student_hint_drawing"))}</p>
             <div class="faro-opts">
                 ${st.opts.map(([ic, l]) => `<button type="button" class="faro-opt" data-k="${st.key}" data-v="${ic}" data-l="${esc(l)}">${I[ic]}${esc(l)}</button>`).join('')}
             </div>
-            <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">Volver</button></div>`;
+            <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">${t("action_back")}</button></div>`;
     }
 
     function endView() {
         const historia = construirHistoriaAlumno();
-        let titulo = "¡Gracias por contarlo!";
-        let mensaje = "Tu respuesta está lista para enviarse.";
+        let titulo = t("student_title_thanks");
+        let mensaje = t("student_message_ready");
         let nota = "";
 
         if (S.end === "tranquilo") {
-            titulo = "Vale.";
-            mensaje = "Avisamos a tu tutor/a para que te acompañe a un sitio tranquilo.";
-            nota = "Puedes esperar en tu sitio. No tienes que explicar nada ahora.";
+            titulo = t("student_ok");
+            mensaje = t("student_message_quiet");
+            nota = t("student_note_wait");
         } else if (S.end === "ahora_no") {
-            titulo = "Vale, no pasa nada.";
-            mensaje = "Tu tutor/a sabrá que hoy no estás bien, para estar pendiente de ti.";
-            nota = "Si cambias de idea, puedes volver a entrar cuando quieras.";
+            titulo = t("student_ok_no_problem");
+            mensaje = t("student_message_not_now");
+            nota = t("student_note_no_explain");
         } else if (S.values.hablar && S.values.hablar !== "no") {
-            mensaje = `Avisaremos a <b>${esc(S.labels.hablar)}</b> para hablar contigo hoy.`;
-            nota = S.color === "rojo" ? "Has hecho muy bien en pedir ayuda." : "Gracias por compartirlo.";
+            mensaje = ta("student_message_contact", esc(S.labels.hablar));
+            nota = S.color === "rojo" ? t("student_note_ask_help") : t("student_note_shared");
         } else if (S.color === "verde") {
-            mensaje = "Nos alegra mucho que estés bien hoy.";
+            mensaje = t("student_message_glad");
         }
 
         const iconoFinal = (S.color === "rojo" || S.end === "tranquilo" || S.end === "ahora_no")
@@ -219,14 +223,14 @@
                     <input type="hidden" name="historia" value="${esc(historia)}">
 
                     <label for="faro-comentario" style="font-size:13px;font-weight:700;color:#4f6f76;display:block;">
-                        ¿Quieres añadir algo más con tus palabras? (opcional)
+                        ${t("student_label_add_more")}
                     </label>
-                    <textarea id="faro-comentario" class="faro-textarea" name="comentario" rows="2" placeholder="Escribe aquí solo si te apetece..." aria-describedby="faro-comentario-ayuda"></textarea>
-                    <small id="faro-comentario-ayuda" class="faro-field-help">Este comentario es opcional.</small>
+                    <textarea id="faro-comentario" class="faro-textarea" name="comentario" rows="2" placeholder="${t("student_placeholder_comment")}" aria-describedby="faro-comentario-ayuda"></textarea>
+                    <small id="faro-comentario-ayuda" class="faro-field-help">${t("student_comment_help")}</small>
 
                     <div class="faro-foot" style="justify-content:space-between;margin-top:18px">
-                        <button type="button" class="faro-lnk" data-a="back">← Cambiar respuestas</button>
-                        <button type="submit" class="faro-go">Enviar ahora</button>
+                        <button type="button" class="faro-lnk" data-a="back">← ${t("action_change_answers")}</button>
+                        <button type="submit" class="faro-go">${t("action_send_now")}</button>
                     </div>
                 </form>
             </div>`;
@@ -235,11 +239,6 @@
     const speechSupported = 'speechSynthesis' in window
         && typeof window.SpeechSynthesisUtterance !== 'undefined';
     const speechEngine = speechSupported ? window.speechSynthesis : null;
-    const speechLocale = normalizeSpeechLocale(
-        document.documentElement.getAttribute('lang')
-            || document.documentElement.lang
-            || (navigator.language || '')
-    );
     let speechVoices = [];
     let activeSpeechButton = null;
 
@@ -260,6 +259,29 @@
             }
         });
         return normalized.join('-');
+    }
+
+    function resolveSpeechLocale(target) {
+        const languageNode = target.closest('[lang]');
+        const contentNode = target.closest('[data-content-locale]');
+        const targetLocale = languageNode && languageNode !== document.documentElement
+            ? languageNode.getAttribute('lang')
+            : '';
+        const contentLocale = contentNode ? contentNode.getAttribute('data-content-locale') : '';
+        const pageLocale = document.documentElement.getAttribute('lang')
+            || document.documentElement.lang
+            || '';
+        return normalizeSpeechLocale(targetLocale)
+            || normalizeSpeechLocale(contentLocale)
+            || normalizeSpeechLocale(pageLocale)
+            || normalizeSpeechLocale(navigator.language || '');
+    }
+
+    const speechDebug = document.documentElement.dataset.comunicaSpeechDebug === '1';
+    function debugSpeech(details) {
+        if (speechDebug && window.console && typeof window.console.debug === 'function') {
+            window.console.debug('[Comunica+ TTS]', details);
+        }
     }
 
     function refreshSpeechVoices() {
@@ -283,7 +305,7 @@
             return;
         }
         button.setAttribute('aria-pressed', 'false');
-        button.textContent = '🔊 Escuchar';
+        button.textContent = '🔊 ' + t("action_listen");
     }
 
     function stopSpeech() {
@@ -327,6 +349,7 @@
             return;
         }
 
+        const speechLocale = resolveSpeechLocale(target);
         refreshSpeechVoices();
         const utterance = new window.SpeechSynthesisUtterance(text);
         utterance.lang = speechLocale;
@@ -334,6 +357,12 @@
         if (selectedVoice) {
             utterance.voice = selectedVoice;
         }
+        debugSpeech({
+            contentLocale: speechLocale,
+            utteranceLang: utterance.lang,
+            selectedVoiceName: selectedVoice ? selectedVoice.name : null,
+            selectedVoiceLang: selectedVoice ? selectedVoice.lang : null,
+        });
 
         const reset = function() {
             if (activeSpeechButton === button) {
@@ -345,7 +374,7 @@
         utterance.onerror = reset;
         activeSpeechButton = button;
         button.setAttribute('aria-pressed', 'true');
-        button.textContent = '⏹ Parar';
+        button.textContent = '⏹ ' + t("action_stop");
         speechEngine.speak(utterance);
     }
 

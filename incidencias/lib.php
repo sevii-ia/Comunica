@@ -16,6 +16,76 @@ function local_incidencias_extend_navigation(global_navigation $navigation) {
 }
 
 /**
+ * Register the language strings used by the inline interactive flows.
+ *
+ * This uses Moodle's normal string cache; it is not a second translation
+ * system. The templates retrieve the registered values through M.util.
+ *
+ * @return void
+ */
+function local_incidencias_require_js_strings(): void {
+    global $PAGE;
+
+    $PAGE->requires->strings_for_js([
+        'action_listen', 'action_stop', 'action_back', 'action_change_answers',
+        'action_change_student', 'action_send_now', 'action_save_followup',
+        'student_adult_tutor', 'student_adult_orientation', 'student_adult_family',
+        'student_q_good', 'student_q_recess_with', 'student_q_talk', 'student_q_talk_today',
+        'student_q_regular', 'student_q_what_happened', 'student_q_what_now',
+        'student_q_where_now', 'student_q_tell_who', 'student_hint_face',
+        'student_hint_drawing', 'student_option_play', 'student_option_friends',
+        'student_option_learn', 'student_option_home', 'student_option_alone',
+        'student_option_did_not_go_out', 'student_option_no_thanks',
+        'student_option_class', 'student_option_playground', 'student_option_hall',
+        'student_option_dining', 'student_option_bus', 'student_option_home_place',
+        'student_option_laugh', 'student_option_push', 'student_option_insults',
+        'student_option_afraid', 'student_option_argument',
+        'student_option_nervous', 'student_option_tired', 'student_option_dont_know',
+        'student_option_something_else', 'student_option_talk_adult',
+        'student_option_quiet_place', 'student_option_tell_what',
+        'student_option_not_now', 'student_summary_good', 'student_summary_good_detail',
+        'student_summary_recess', 'student_summary_talk', 'student_summary_regular',
+        'student_summary_where', 'student_summary_what', 'student_summary_support',
+        'student_summary_quiet', 'student_summary_not_now', 'student_summary_tell',
+        'student_label_add_more', 'student_placeholder_comment', 'student_comment_help',
+        'student_title_thanks', 'student_message_ready', 'student_note_wait',
+        'student_note_no_explain', 'student_message_contact', 'student_note_ask_help',
+        'student_note_shared', 'student_message_glad', 'student_ok',
+        'student_ok_no_problem', 'student_message_quiet', 'student_message_not_now',
+        'student_hint_support', 'student_title_thanks_short', 'student_today_title',
+        'severity_green_short', 'severity_yellow_short', 'severity_red_short',
+        'teacher_adult_tutor', 'teacher_adult_orientation', 'teacher_adult_family',
+        'teacher_followup_question', 'teacher_followup_priority',
+        'teacher_q_good', 'teacher_q_recess_with', 'teacher_q_talk',
+        'teacher_q_regular', 'teacher_q_what_happened', 'teacher_q_what_now',
+        'teacher_q_where_now', 'teacher_q_treat', 'teacher_q_talk_who',
+        'teacher_hint_face', 'teacher_hint_choose_need', 'teacher_hint_option',
+        'teacher_action_talk_adult', 'teacher_action_quiet_place',
+        'teacher_action_tell_what', 'teacher_action_not_now', 'teacher_summary_badge_red',
+        'teacher_summary_badge_yellow', 'teacher_summary_badge_green',
+        'teacher_option_play', 'teacher_option_friends', 'teacher_option_learn',
+        'teacher_option_home', 'teacher_option_alone', 'teacher_option_did_not_go_out',
+        'teacher_option_no_thanks', 'teacher_option_class', 'teacher_option_playground',
+        'teacher_option_hall', 'teacher_option_dining', 'teacher_option_bus',
+        'teacher_option_home_place', 'teacher_option_laughed', 'teacher_option_argument',
+        'teacher_option_nervous', 'teacher_option_tired', 'teacher_option_dont_know',
+        'teacher_option_push', 'teacher_option_isolation', 'teacher_option_insults',
+        'teacher_option_afraid', 'teacher_option_other', 'teacher_option_outside',
+        'teacher_summary_good', 'teacher_summary_positive', 'teacher_summary_recess',
+        'teacher_summary_talk', 'teacher_summary_regular', 'teacher_summary_place',
+        'teacher_summary_reason', 'teacher_summary_priority', 'teacher_summary_quiet',
+        'teacher_summary_observation', 'teacher_summary_what', 'teacher_summary_where',
+        'teacher_summary_referral',
+        'teacher_summary_title', 'teacher_summary_hint', 'teacher_history_label',
+        'teacher_history_help',
+        'public_dictate', 'dictation_start', 'dictation_stop',
+        'dictation_listening', 'dictation_interim', 'dictation_finalizing',
+        'dictation_ready', 'dictation_no_speech', 'dictation_microphone_denied',
+        'dictation_unavailable', 'dictation_error',
+    ], 'local_incidencias');
+}
+
+/**
  * Return course ids where the user has a student role relationship and is enrolled.
  *
  * @param int|null $userid User id, or current user when omitted.
@@ -75,7 +145,7 @@ function local_incidencias_require_student(): void {
             'nopermissions',
             'error',
             new moodle_url('/'),
-            'acceder al espacio del alumnado'
+            get_string('permission_student_area', 'local_incidencias')
         );
     }
 }
@@ -144,7 +214,7 @@ function local_incidencias_require_teacher_course_access(int $courseid): void {
             'nopermissions',
             'error',
             new moodle_url('/'),
-            'acceder al curso solicitado'
+            get_string('permission_requested_course', 'local_incidencias')
         );
     }
 }
@@ -181,7 +251,7 @@ function local_incidencias_require_profesor(): void {
             'nopermissions',
             'error',
             new moodle_url('/'),
-            'acceder al panel del equipo docente'
+            get_string('permission_teacher_panel', 'local_incidencias')
         );
     }
 }
@@ -223,11 +293,30 @@ function local_incidencias_validate_transition(string $current, string $requeste
  */
 function local_incidencias_status_label(string $status): string {
     $labels = [
-        'abierta' => 'Pendiente',
-        'en_proceso' => 'En seguimiento',
-        'resuelta' => 'Completado',
+        'abierta' => 'status_pending',
+        'en_proceso' => 'status_inprogress',
+        'resuelta' => 'status_resolved',
     ];
-    return $labels[$status] ?? ucfirst(str_replace('_', ' ', $status));
+    return isset($labels[$status])
+        ? get_string($labels[$status], 'local_incidencias')
+        : ucfirst(str_replace('_', ' ', $status));
+}
+
+/**
+ * Return a localized display label for an incident severity key.
+ *
+ * @param string $severity Severity key stored in the database.
+ * @return string
+ */
+function local_incidencias_severity_label(string $severity): string {
+    $labels = [
+        'grave' => 'severity_red_priority',
+        'moderada' => 'severity_yellow_observation',
+        'leve' => 'severity_green_normal',
+    ];
+    return isset($labels[$severity])
+        ? get_string($labels[$severity], 'local_incidencias')
+        : ucfirst($severity);
 }
 
 /**
@@ -235,13 +324,15 @@ function local_incidencias_status_label(string $status): string {
  */
 function local_incidencias_transition_label(string $current, string $requested): string {
     $labels = [
-        'abierta:en_proceso' => 'Empezar seguimiento',
-        'abierta:resuelta' => 'Resolver',
-        'en_proceso:abierta' => 'Marcar como abierta',
-        'en_proceso:resuelta' => 'Resolver',
-        'resuelta:en_proceso' => 'Reabrir',
+        'abierta:en_proceso' => 'transition_start',
+        'abierta:resuelta' => 'transition_resolve',
+        'en_proceso:abierta' => 'transition_reopen_pending',
+        'en_proceso:resuelta' => 'transition_resolve',
+        'resuelta:en_proceso' => 'transition_reopen',
     ];
-    return $labels[$current . ':' . $requested] ?? local_incidencias_status_label($requested);
+    return isset($labels[$current . ':' . $requested])
+        ? get_string($labels[$current . ':' . $requested], 'local_incidencias')
+        : local_incidencias_status_label($requested);
 }
 
 /**
@@ -342,7 +433,7 @@ function local_incidencias_throw_generic_detail_access(): never {
         'nopermissions',
         'error',
         new moodle_url('/'),
-        'acceder a este registro'
+        get_string('permission_record', 'local_incidencias')
     );
 }
 

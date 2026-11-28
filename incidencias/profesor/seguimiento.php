@@ -38,7 +38,7 @@ if (!$datos) {
         'nopermissions',
         'error',
         new moodle_url('/'),
-        'registrar seguimiento a este alumno'
+            get_string('permission_register_student', 'local_incidencias')
     );
 }
 
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
         redirect(
             new moodle_url('/local/incidencias/profesor/index.php'),
-            'Seguimiento registrado correctamente para ' . fullname($datos) . '.',
+            get_string('teacher_followup_registered', 'local_incidencias', fullname($datos)),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -77,15 +77,17 @@ $PAGE->set_url(new moodle_url('/local/incidencias/profesor/seguimiento.php', [
     'alumnoid' => $alumnoid,
     'cursoid' => $cursoid,
 ]));
-$PAGE->set_title('Registrar seguimiento · ' . fullname($datos));
+$PAGE->set_title(get_string('teacher_followup_title', 'local_incidencias', fullname($datos)));
 $PAGE->set_heading('');
 $PAGE->add_body_class('faro-seguimiento-full');
 $csspath = __DIR__ . '/style.css';
 $PAGE->requires->css(new moodle_url('/local/incidencias/profesor/style.css', [
     'v' => file_exists($csspath) ? filemtime($csspath) : 1,
 ]));
+local_incidencias_require_js_strings();
 
 $templatecontext = [
+    'contentlang' => current_language(),
     'nombrealumno' => fullname($datos),
     'curso' => format_string($datos->cursosname ?: $datos->cursofullname),
     'volvercrearurl' => (new moodle_url('/local/incidencias/profesor/crear.php'))->out(false),

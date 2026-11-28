@@ -13,11 +13,18 @@ The plugin is installed at `local/incidencias/`.
 
 Core workflows do not require Docker, Python, FastAPI or Whisper.
 
-## Optional speech-to-text
+## Browser dictation
 
-Speech-to-text is disabled by default. Configure it at **Site administration → Plugins → Local plugins → Comunica+ settings** by enabling the checkbox and entering the external service base URL. The plugin calls `<configured-url>/transcribe`.
+The public NaviLens report form uses the browser `SpeechRecognition` API (or
+`webkitSpeechRecognition`) when available. Recognition follows the current
+Moodle page language and inserts final transcript segments into the editable
+description field. Interim text is announced through the live status region;
+no audio file is uploaded by the active plugin flow.
 
-Leave the feature disabled or the URL blank when the service is unavailable. The text area remains usable and the microphone control is disabled.
+Browsers without speech recognition keep the text field fully usable and hide
+the optional dictation control. The old `speech.php`, `speech/` and Docker
+speech service remain only as legacy/development artifacts and are not called
+by the active dictation flow.
 
 ## Uninstall
 

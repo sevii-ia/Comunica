@@ -11,7 +11,7 @@ class navigation {
 
         $primarynav = $hook->get_primaryview();
         $primarynav->add(
-            'Seguimiento',
+            get_string('teacher_navigation', 'local_incidencias'),
             new \moodle_url('/local/incidencias/index.php'),
             \navigation_node::TYPE_CUSTOM,
             null,

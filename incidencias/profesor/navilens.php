@@ -56,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'returncurso' => $returncurso,
                 'returncolor' => $returncolor,
             ]),
-            'Aviso asignado correctamente.',
+            get_string('navilens_assignment_saved', 'local_incidencias'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -74,7 +74,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'invaliddata',
             'error',
             new moodle_url('/local/incidencias/profesor/navilens.php', ['id' => $id]),
-            'El estado cambió o la transición solicitada no está permitida.'
+            get_string('status_transition_invalid', 'local_incidencias')
         );
     }
 
@@ -92,7 +92,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'returncurso' => $returncurso,
                 'returncolor' => $returncolor,
             ]),
-            'El registro cambió. Recarga la página y vuelve a intentarlo.',
+            get_string('record_changed_retry', 'local_incidencias'),
             null,
             \core\output\notification::NOTIFY_WARNING
         );
@@ -103,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'returncurso' => $returncurso,
             'returncolor' => $returncolor,
         ]),
-        'Estado actualizado correctamente.',
+        get_string('status_updated', 'local_incidencias'),
         null,
         \core\output\notification::NOTIFY_SUCCESS
     );
@@ -111,8 +111,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/incidencias/profesor/navilens.php', ['id' => $id]));
-$PAGE->set_title('Gestionar aviso NaviLens');
-$PAGE->set_heading('Gestionar aviso NaviLens');
+$PAGE->set_title(get_string('navilens_manage_title', 'local_incidencias'));
+$PAGE->set_heading(get_string('navilens_manage_title', 'local_incidencias'));
 $csspath = __DIR__ . '/style.css';
 $PAGE->requires->css(new moodle_url('/local/incidencias/profesor/style.css', [
     'v' => file_exists($csspath) ? filemtime($csspath) : 1,
@@ -122,30 +122,30 @@ $cursos = $esadmin ? local_incidencias_get_courses($USER, true) : [];
 $transitions = local_incidencias_allowed_transitions()[$record->estado] ?? [];
 $scope = !empty($record->cursoid)
     ? ($record->cursosname ?: $record->cursofullname)
-    : 'Sin asignar';
+    : get_string('unassigned', 'local_incidencias');
 
 echo $OUTPUT->header();
 echo html_writer::start_tag('main', [
     'class' => 'teacher-dashboard incident-detail',
     'aria-labelledby' => 'navilens-detail-title',
 ]);
-echo html_writer::tag('p', 'Reporte anónimo', ['class' => 'teacher-dashboard__eyebrow']);
-echo html_writer::tag('h2', 'Gestionar aviso NaviLens', ['id' => 'navilens-detail-title']);
-echo html_writer::tag('p', 'Este registro no identifica a un alumno. Su alcance se asigna explícitamente por curso.', ['class' => 'teacher-dashboard__subtitle']);
+echo html_writer::tag('p', get_string('navilens_anonymous_report', 'local_incidencias'), ['class' => 'teacher-dashboard__eyebrow']);
+echo html_writer::tag('h2', get_string('navilens_manage_title', 'local_incidencias'), ['id' => 'navilens-detail-title']);
+echo html_writer::tag('p', get_string('navilens_scope_note', 'local_incidencias'), ['class' => 'teacher-dashboard__subtitle']);
 
 $details = [
-    'Ubicación' => $record->ubicacion,
-    'Motivo' => $record->motivo,
-    'Causa' => $record->causa,
-    'Curso' => $scope,
-    'Creado' => userdate($record->timecreated, '%d/%m/%Y %H:%M'),
-    'Estado actual' => local_incidencias_status_label($record->estado),
+    get_string('location', 'local_incidencias') => $record->ubicacion,
+    get_string('reason', 'local_incidencias') => $record->motivo,
+    get_string('cause', 'local_incidencias') => $record->causa,
+    get_string('course', 'local_incidencias') => $scope,
+    get_string('created', 'local_incidencias') => userdate($record->timecreated, '%d/%m/%Y %H:%M'),
+    get_string('current_status', 'local_incidencias') => local_incidencias_status_label($record->estado),
 ];
 if (!empty($record->timemodified)) {
-    $details['Último cambio'] = userdate($record->timemodified, '%d/%m/%Y %H:%M');
+    $details[get_string('last_change', 'local_incidencias')] = userdate($record->timemodified, '%d/%m/%Y %H:%M');
 }
 if (!empty($record->timeresolved)) {
-    $details['Resuelto'] = userdate($record->timeresolved, '%d/%m/%Y %H:%M');
+    $details[get_string('resolved_at', 'local_incidencias')] = userdate($record->timeresolved, '%d/%m/%Y %H:%M');
 }
 echo html_writer::start_tag('dl', ['class' => 'incident-detail__facts']);
 foreach ($details as $label => $value) {
@@ -154,27 +154,27 @@ foreach ($details as $label => $value) {
 }
 echo html_writer::end_tag('dl');
 if (trim((string)$record->texto) !== '') {
-    echo html_writer::tag('h3', 'Texto del reporte');
+    echo html_writer::tag('h3', get_string('navilens_report_text', 'local_incidencias'));
     echo html_writer::tag('div', format_text((string)$record->texto, FORMAT_PLAIN), ['class' => 'incident-detail__text']);
 }
 
 if ($esadmin) {
-    echo html_writer::tag('h3', 'Asignación de alcance');
-    $options = ['' => 'Selecciona un curso'];
+    echo html_writer::tag('h3', get_string('navilens_scope_assignment', 'local_incidencias'));
+    $options = ['' => get_string('select_course', 'local_incidencias')];
     foreach ($cursos as $curso) {
         $options[$curso->id] = format_string($curso->shortname ?: $curso->fullname);
     }
     echo html_writer::start_tag('form', ['method' => 'post', 'class' => 'incident-detail__assignment']);
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
     echo html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'assign']);
-    echo html_writer::label('Curso destino', 'navilens-course');
+    echo html_writer::label(get_string('course_destination', 'local_incidencias'), 'navilens-course');
     echo html_writer::select($options, 'cursoid', $record->cursoid ?: '', [], ['id' => 'navilens-course']);
-    echo html_writer::tag('p', 'Los docentes autorizados en el curso asignado podrán gestionar el aviso.', ['class' => 'dashboard-panel__note']);
-    echo html_writer::tag('button', 'Guardar asignación', ['type' => 'submit', 'class' => 'teacher-dashboard__filter-button']);
+    echo html_writer::tag('p', get_string('navilens_teacher_scope_note', 'local_incidencias'), ['class' => 'dashboard-panel__note']);
+    echo html_writer::tag('button', get_string('save_assignment', 'local_incidencias'), ['type' => 'submit', 'class' => 'teacher-dashboard__filter-button']);
     echo html_writer::end_tag('form');
 }
 
-echo html_writer::tag('h3', 'Acciones de estado');
+echo html_writer::tag('h3', get_string('status_actions', 'local_incidencias'));
 echo html_writer::start_div('incident-detail__actions');
 foreach ($transitions as $transition) {
     $form = html_writer::start_tag('form', ['method' => 'post']);
@@ -190,6 +190,6 @@ echo html_writer::end_div();
 echo html_writer::link(new moodle_url('/local/incidencias/profesor/index.php', [
     'cursoid' => $returncurso,
     'color' => $returncolor,
-]), 'Volver al panel', ['class' => 'alert-row__action']);
+]), get_string('back_to_panel', 'local_incidencias'), ['class' => 'alert-row__action']);
 echo html_writer::end_tag('main');
 echo $OUTPUT->footer();

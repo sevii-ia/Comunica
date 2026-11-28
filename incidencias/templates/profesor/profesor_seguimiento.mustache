@@ -3,6 +3,8 @@
 
 <div class="faro-wrap"
      id="faro-app"
+     lang="{{contentlang}}"
+     data-content-locale="{{contentlang}}"
      data-action-url="{{actionurl}}"
      data-sesskey="{{sesskey}}"
      data-alumnoid="{{alumnoid}}"
@@ -11,11 +13,11 @@
     <div class="faro-lti">
         <div class="faro-bar">
             <div class="faro-bar__student">
-                <span class="faro-bar__kicker">Registrar seguimiento · Paso 2 de 2</span>
+                <span class="faro-bar__kicker">{{#str}}teacher_followup_step, local_incidencias{{/str}}</span>
                 <strong>{{nombrealumno}}</strong>
                 <span>{{curso}}</span>
             </div>
-            <a href="{{volvercrearurl}}" class="btn btn-outline-secondary btn-sm">← Cambiar alumno</a>
+            <a href="{{volvercrearurl}}" class="btn btn-outline-secondary btn-sm">← {{#str}}change_student, local_incidencias{{/str}}</a>
         </div>
 
         <div class="faro-stage" id="faro-stage" role="region" aria-labelledby="faro-profesor-title"></div>
@@ -34,6 +36,8 @@
         alumnoid:  app.dataset.alumnoid,
         cursoid:   app.dataset.cursoid,
     };
+    const t = key => M.util.get_string(key, "local_incidencias");
+    const ta = (key, value) => M.util.get_string(key, "local_incidencias", value);
 
     const face = (m, c, s = 105) => `<svg viewBox="0 0 110 110" width="${s}" aria-hidden="true" focusable="false"><circle cx="55" cy="55" r="48" fill="${c}"/><circle cx="39" cy="46" r="6" fill="#0b3b45"/><circle cx="71" cy="46" r="6" fill="#0b3b45"/><path d="${m}" stroke="#0b3b45" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
     const G = face("M33 66 Q55 88 77 66", "#8fd6a8");
@@ -69,30 +73,30 @@
     };
 
     const ADULTS = [
-        ["tutora", "Tutor/a"],
-        ["orient", "Orientación"],
-        ["familia", "Familia"]
+        ["tutora", t("teacher_adult_tutor")],
+        ["orient", t("teacher_adult_orientation")],
+        ["familia", t("teacher_adult_family")]
     ];
 
     const FLOW = {
         verde: [
-            { q: "¿Qué ha ido bien?", key: "bien", opts: [["jugar", "Jugar"], ["amigos", "Con amigos"], ["aprender", "Aprender algo"], ["casa", "Algo de casa"]] },
-            { q: "En el recreo, ¿con quién ha estado?", key: "recreo", opts: [["amigos", "Con amigos"], ["solo", "Solo o sola"], ["clase", "No ha salido"]] },
-            { q: "¿Quiere hablar con alguien?", key: "hablar", opts: [...ADULTS, ["no", "No, gracias"]] }
+            { q: t("teacher_q_good"), key: "bien", opts: [["jugar", t("teacher_option_play")], ["amigos", t("teacher_option_friends")], ["aprender", t("teacher_option_learn")], ["casa", t("teacher_option_home")]] },
+            { q: t("teacher_q_recess_with"), key: "recreo", opts: [["amigos", t("teacher_option_friends")], ["solo", t("teacher_option_alone")], ["clase", t("teacher_option_did_not_go_out")]] },
+            { q: t("teacher_q_talk"), key: "hablar", opts: [...ADULTS, ["no", t("teacher_option_no_thanks")]] }
         ],
         amarillo: [
-            { q: "¿Dónde se ha sentido regular?", hint: "Elige una opción.", key: "donde", opts: [["clase", "En clase"], ["patio", "En el patio"], ["pasillo", "En el pasillo"], ["comedor", "En el comedor"], ["bus", "En el autobús"], ["casa", "En casa"]] },
-            { q: "¿Qué ha pasado?", key: "que", opts: [["solo", "Se ha sentido solo/a"], ["risa", "Se han reído de él/ella"], ["pelea", "Una discusión"], ["nervios", "Nervios"], ["cansado", "Cansancio"], ["nose", "No lo sabe"]] },
-            { q: "En el recreo, ¿con quién ha estado?", key: "recreo", opts: [["amigos", "Con amigos"], ["solo", "Solo o sola"], ["clase", "No ha salido"]] },
-            { q: "¿Quiere hablar con alguien?", key: "hablar", opts: [...ADULTS, ["no", "No, gracias"]] }
+            { q: t("teacher_q_regular"), hint: t("teacher_hint_option"), key: "donde", opts: [["clase", t("teacher_option_class")], ["patio", t("teacher_option_playground")], ["pasillo", t("teacher_option_hall")], ["comedor", t("teacher_option_dining")], ["bus", t("teacher_option_bus")], ["casa", t("teacher_option_home_place")]] },
+            { q: t("teacher_q_what_happened"), key: "que", opts: [["solo", t("teacher_option_alone")], ["risa", t("teacher_option_laughed")], ["pelea", t("teacher_option_argument")], ["nervios", t("teacher_option_nervous")], ["cansado", t("teacher_option_tired")], ["nose", t("teacher_option_dont_know")]] },
+            { q: t("teacher_q_recess_with"), key: "recreo", opts: [["amigos", t("teacher_option_friends")], ["solo", t("teacher_option_alone")], ["clase", t("teacher_option_did_not_go_out")]] },
+            { q: t("teacher_q_talk"), key: "hablar", opts: [...ADULTS, ["no", t("teacher_option_no_thanks")]] }
         ],
         rojo_contar: [
-            { q: "¿Qué pasa?", key: "que", opts: [["risa", "Se ríen de él/ella"], ["empujon", "Golpes o empujones"], ["solo", "Aislamiento / solo/a"], ["pelea", "Insultos o cosas feas"], ["nervios", "Tiene miedo"], ["nose", "Otra cosa"]] },
-            { q: "¿Dónde pasa?", key: "donde", opts: [["clase", "En clase"], ["patio", "En el patio"], ["pasillo", "En el pasillo"], ["comedor", "En el comedor"], ["bus", "En el autobús"], ["casa", "Fuera del centro"]] },
-            { q: "¿Con quién lo tratamos?", key: "hablar", opts: ADULTS }
+            { q: t("teacher_q_what_now"), key: "que", opts: [["risa", t("teacher_option_laughed")], ["empujon", t("teacher_option_push")], ["solo", t("teacher_option_isolation")], ["pelea", t("teacher_option_insults")], ["nervios", t("teacher_option_afraid")], ["nose", t("teacher_option_other")]] },
+            { q: t("teacher_q_where_now"), key: "donde", opts: [["clase", t("teacher_option_class")], ["patio", t("teacher_option_playground")], ["pasillo", t("teacher_option_hall")], ["comedor", t("teacher_option_dining")], ["bus", t("teacher_option_bus")], ["casa", t("teacher_option_outside")]] },
+            { q: t("teacher_q_treat"), key: "hablar", opts: ADULTS }
         ],
         rojo_adulto: [
-            { q: "¿Con quién quiere hablar?", key: "hablar", opts: ADULTS }
+            { q: t("teacher_q_talk_who"), key: "hablar", opts: ADULTS }
         ]
     };
 
@@ -106,26 +110,26 @@
     function construirHistoria() {
         const partes = [];
         if (S.color === "verde") {
-            partes.push("Ha ido bien.");
-            if (S.labels.bien) partes.push("Lo positivo: " + S.labels.bien + ".");
-            if (S.labels.recreo) partes.push("En el recreo: " + S.labels.recreo + ".");
-            if (S.labels.hablar) partes.push("Hablar con alguien: " + S.labels.hablar + ".");
+            partes.push(t("teacher_summary_good"));
+            if (S.labels.bien) partes.push(ta("teacher_summary_positive", S.labels.bien));
+            if (S.labels.recreo) partes.push(ta("teacher_summary_recess", S.labels.recreo));
+            if (S.labels.hablar) partes.push(ta("teacher_summary_talk", S.labels.hablar));
         } else if (S.color === "amarillo") {
-            partes.push("Se ha sentido regular.");
-            if (S.labels.donde) partes.push("Lugar: " + S.labels.donde + ".");
-            if (S.labels.que) partes.push("Motivo: " + S.labels.que + ".");
-            if (S.labels.recreo) partes.push("En el recreo: " + S.labels.recreo + ".");
-            if (S.labels.hablar) partes.push("Hablar con alguien: " + S.labels.hablar + ".");
+            partes.push(t("teacher_summary_regular"));
+            if (S.labels.donde) partes.push(ta("teacher_summary_place", S.labels.donde));
+            if (S.labels.que) partes.push(ta("teacher_summary_reason", S.labels.que));
+            if (S.labels.recreo) partes.push(ta("teacher_summary_recess", S.labels.recreo));
+            if (S.labels.hablar) partes.push(ta("teacher_summary_talk", S.labels.hablar));
         } else if (S.color === "rojo") {
-            partes.push("Situación prioritaria (Mal).");
+            partes.push(t("teacher_summary_priority"));
             if (S.end === "tranquilo") {
-                partes.push("Necesita un sitio tranquilo hoy.");
+                partes.push(t("teacher_summary_quiet"));
             } else if (S.end === "ahora_no") {
-                partes.push("Prefiere no hablar ahora mismo; requiere observación.");
+                partes.push(t("teacher_summary_observation"));
             } else {
-                if (S.labels.que) partes.push("Qué pasa: " + S.labels.que + ".");
-                if (S.labels.donde) partes.push("Dónde pasa: " + S.labels.donde + ".");
-                if (S.labels.hablar) partes.push("Derivación / hablar con: " + S.labels.hablar + ".");
+                if (S.labels.que) partes.push(ta("teacher_summary_what", S.labels.que));
+                if (S.labels.donde) partes.push(ta("teacher_summary_where", S.labels.donde));
+                if (S.labels.hablar) partes.push(ta("teacher_summary_referral", S.labels.hablar));
             }
         }
         return partes.join(" ");
@@ -134,28 +138,28 @@
     function stepView() {
         if (!S.color) {
             return `
-                <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">¿Cómo se encuentra el alumno hoy?</h1>
-                <button type="button" class="faro-speak" data-speech-target="faro-profesor-title" aria-pressed="false">🔊 Escuchar</button>
-                <p class="faro-hint">Selecciona una cara para definir la gravedad del seguimiento.</p>
+                <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">${t("teacher_followup_question")}</h1>
+                <button type="button" class="faro-speak" data-speech-target="faro-profesor-title" aria-pressed="false">🔊 ${t("action_listen")}</button>
+                <p class="faro-hint">${t("teacher_hint_face")}</p>
                 <div class="faro-faces">
-                    <button type="button" class="faro-face" data-c="verde" data-g="leve">${G}Bien (Verde)</button>
-                    <button type="button" class="faro-face" data-c="amarillo" data-g="moderada">${Y}Regular (Amarillo)</button>
-                    <button type="button" class="faro-face" data-c="rojo" data-g="grave">${R}Mal (Rojo)</button>
+                    <button type="button" class="faro-face" data-c="verde" data-g="leve">${G}${t("teacher_summary_badge_green")}</button>
+                    <button type="button" class="faro-face" data-c="amarillo" data-g="moderada">${Y}${t("teacher_summary_badge_yellow")}</button>
+                    <button type="button" class="faro-face" data-c="rojo" data-g="grave">${R}${t("teacher_summary_badge_red")}</button>
                 </div>`;
         }
 
         if (S.color === "rojo" && !S.flow) {
             return `
-                <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">Atención prioritaria (Rojo)</h1>
-                <button type="button" class="faro-speak" data-speech-target="faro-profesor-title" aria-pressed="false">🔊 Escuchar</button>
-                <p class="faro-hint">Selecciona qué necesita el alumno en este momento.</p>
+                <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">${t("teacher_followup_priority")}</h1>
+                <button type="button" class="faro-speak" data-speech-target="faro-profesor-title" aria-pressed="false">🔊 ${t("action_listen")}</button>
+                <p class="faro-hint">${t("teacher_hint_choose_need")}</p>
                 <div class="faro-opts" style="grid-template-columns:minmax(0,1fr);max-width:520px">
-                    <button type="button" class="faro-opt big" data-f="rojo_adulto">${I.tutora}Quiere hablar con un adulto hoy</button>
-                    <button type="button" class="faro-opt big" data-f="tranquilo">${I.tranquilo}Necesita un sitio tranquilo</button>
-                    <button type="button" class="faro-opt big" data-f="rojo_contar">${I.contar}Quiere contar qué pasa</button>
-                    <button type="button" class="faro-opt big soft" data-f="ahora_no">${I.no}Ahora no quiere hablar</button>
+                    <button type="button" class="faro-opt big" data-f="rojo_adulto">${I.tutora}${t("teacher_action_talk_adult")}</button>
+                    <button type="button" class="faro-opt big" data-f="tranquilo">${I.tranquilo}${t("teacher_action_quiet_place")}</button>
+                    <button type="button" class="faro-opt big" data-f="rojo_contar">${I.contar}${t("teacher_action_tell_what")}</button>
+                    <button type="button" class="faro-opt big soft" data-f="ahora_no">${I.no}${t("teacher_action_not_now")}</button>
                 </div>
-                <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">Volver</button></div>`;
+                <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">${t("action_back")}</button></div>`;
         }
 
         const f = FLOW[S.flow];
@@ -163,36 +167,36 @@
         return `
             ${dots(S.step, f.length)}
             <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">${esc(st.q)}</h1>
-            <button type="button" class="faro-speak" data-speech-target="faro-profesor-title" aria-pressed="false">🔊 Escuchar</button>
-            <p class="faro-hint">${esc(st.hint || "Pulsa una opción.")}</p>
+            <button type="button" class="faro-speak" data-speech-target="faro-profesor-title" aria-pressed="false">🔊 ${t("action_listen")}</button>
+            <p class="faro-hint">${esc(st.hint || t("teacher_hint_option"))}</p>
             <div class="faro-opts">
                 ${st.opts.map(([ic, l]) => `<button type="button" class="faro-opt" data-k="${st.key}" data-l="${esc(l)}">${I[ic]}${esc(l)}</button>`).join('')}
             </div>
-            <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">Volver</button></div>`;
+            <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">${t("action_back")}</button></div>`;
     }
 
     function endView() {
         const historia = construirHistoria();
         const badgeTexto = S.gravedad === "grave"
-            ? "Rojo · Grave (Prioritario)"
-            : (S.gravedad === "moderada" ? "Amarillo · Moderada" : "Verde · Leve");
+            ? t("teacher_summary_badge_red")
+            : (S.gravedad === "moderada" ? t("teacher_summary_badge_yellow") : t("teacher_summary_badge_green"));
 
         return `
             <div class="faro-summary-box">
                 <span class="faro-badge faro-badge--${S.gravedad}">${badgeTexto}</span>
-                <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">Resumen del seguimiento</h1>
-                <p class="faro-hint">Puedes revisar o completar el texto antes de guardarlo en el historial del alumno.</p>
+                <h1 id="faro-profesor-title" class="faro-q" tabindex="-1">${t("teacher_summary_title")}</h1>
+                <p class="faro-hint">${t("teacher_summary_hint")}</p>
                 <form method="post" action="${esc(cfg.actionUrl)}">
                     <input type="hidden" name="sesskey" value="${esc(cfg.sesskey)}">
                     <input type="hidden" name="alumnoid" value="${esc(cfg.alumnoid)}">
                     <input type="hidden" name="cursoid" value="${esc(cfg.cursoid)}">
                     <input type="hidden" name="gravedad" value="${esc(S.gravedad)}">
-                    <label class="faro-label" for="faro-historia">Texto del seguimiento</label>
+                    <label class="faro-label" for="faro-historia">${t("teacher_history_label")}</label>
                     <textarea id="faro-historia" class="faro-textarea" name="historia" rows="4" required aria-describedby="faro-historia-ayuda">${esc(historia)}</textarea>
-                    <small id="faro-historia-ayuda" class="faro-field-help">Revisa el texto y corrígelo si hace falta antes de guardarlo.</small>
+                    <small id="faro-historia-ayuda" class="faro-field-help">${t("teacher_history_help")}</small>
                     <div class="faro-foot" style="justify-content:space-between;margin-top:16px">
-                        <button type="button" class="faro-lnk" data-a="back">← Cambiar respuestas</button>
-                        <button type="submit" class="faro-go">Guardar seguimiento</button>
+                        <button type="button" class="faro-lnk" data-a="back">← ${t("action_change_answers")}</button>
+                        <button type="submit" class="faro-go">${t("action_save_followup")}</button>
                     </div>
                 </form>
             </div>`;
@@ -201,11 +205,6 @@
     const speechSupported = 'speechSynthesis' in window
         && typeof window.SpeechSynthesisUtterance !== 'undefined';
     const speechEngine = speechSupported ? window.speechSynthesis : null;
-    const speechLocale = normalizeSpeechLocale(
-        document.documentElement.getAttribute('lang')
-            || document.documentElement.lang
-            || (navigator.language || '')
-    );
     let speechVoices = [];
     let activeSpeechButton = null;
 
@@ -226,6 +225,29 @@
             }
         });
         return normalized.join('-');
+    }
+
+    function resolveSpeechLocale(target) {
+        const languageNode = target.closest('[lang]');
+        const contentNode = target.closest('[data-content-locale]');
+        const targetLocale = languageNode && languageNode !== document.documentElement
+            ? languageNode.getAttribute('lang')
+            : '';
+        const contentLocale = contentNode ? contentNode.getAttribute('data-content-locale') : '';
+        const pageLocale = document.documentElement.getAttribute('lang')
+            || document.documentElement.lang
+            || '';
+        return normalizeSpeechLocale(targetLocale)
+            || normalizeSpeechLocale(contentLocale)
+            || normalizeSpeechLocale(pageLocale)
+            || normalizeSpeechLocale(navigator.language || '');
+    }
+
+    const speechDebug = document.documentElement.dataset.comunicaSpeechDebug === '1';
+    function debugSpeech(details) {
+        if (speechDebug && window.console && typeof window.console.debug === 'function') {
+            window.console.debug('[Comunica+ TTS]', details);
+        }
     }
 
     function refreshSpeechVoices() {
@@ -249,7 +271,7 @@
             return;
         }
         button.setAttribute('aria-pressed', 'false');
-        button.textContent = '🔊 Escuchar';
+        button.textContent = '🔊 ' + t("action_listen");
     }
 
     function stopSpeech() {
@@ -293,6 +315,7 @@
             return;
         }
 
+        const speechLocale = resolveSpeechLocale(target);
         refreshSpeechVoices();
         const utterance = new window.SpeechSynthesisUtterance(text);
         utterance.lang = speechLocale;
@@ -300,6 +323,12 @@
         if (selectedVoice) {
             utterance.voice = selectedVoice;
         }
+        debugSpeech({
+            contentLocale: speechLocale,
+            utteranceLang: utterance.lang,
+            selectedVoiceName: selectedVoice ? selectedVoice.name : null,
+            selectedVoiceLang: selectedVoice ? selectedVoice.lang : null,
+        });
 
         const reset = function() {
             if (activeSpeechButton === button) {
@@ -311,7 +340,7 @@
         utterance.onerror = reset;
         activeSpeechButton = button;
         button.setAttribute('aria-pressed', 'true');
-        button.textContent = '⏹ Parar';
+        button.textContent = '⏹ ' + t("action_stop");
         speechEngine.speak(utterance);
     }
 

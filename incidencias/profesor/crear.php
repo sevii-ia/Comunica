@@ -7,8 +7,8 @@ local_incidencias_require_profesor();
 
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/incidencias/profesor/crear.php'));
-$PAGE->set_title('Seleccionar alumno');
-$PAGE->set_heading('Seleccionar alumno');
+$PAGE->set_title(get_string('teacher_create_title', 'local_incidencias'));
+$PAGE->set_heading(get_string('teacher_create_title', 'local_incidencias'));
 
 $cursoSeleccionado = optional_param('cursoid', 0, PARAM_INT);
 $busqueda = trim(optional_param('q', '', PARAM_TEXT));
@@ -64,8 +64,8 @@ $volverUrl = new moodle_url('/local/incidencias/profesor/index.php');
 $formUrl = new moodle_url('/local/incidencias/profesor/crear.php');
 echo html_writer::start_div('container-fluid py-3');
 echo html_writer::start_div('d-flex justify-content-between align-items-center mb-3');
-echo html_writer::tag('p', 'Paso 1 de 2: selecciona el curso y el alumno al que deseas registrar un seguimiento.', ['class' => 'text-muted mb-0']);
-echo html_writer::link($volverUrl, '← Volver al panel', ['class' => 'btn btn-secondary']);
+echo html_writer::tag('p', get_string('teacher_create_step', 'local_incidencias'), ['class' => 'text-muted mb-0']);
+echo html_writer::link($volverUrl, '← ' . get_string('back_to_panel', 'local_incidencias'), ['class' => 'btn btn-secondary']);
 echo html_writer::end_div();
 
 echo html_writer::start_tag('form', [
@@ -73,8 +73,8 @@ echo html_writer::start_tag('form', [
 ]);
 echo html_writer::start_div('row align-items-end');
 echo html_writer::start_div('col-md-5 mb-2 mb-md-0');
-echo html_writer::tag('label', 'Curso', ['for' => 'filtro-curso', 'class' => 'font-weight-bold']);
-$cursoOptions = [0 => 'Todos mis cursos'];
+echo html_writer::tag('label', get_string('course', 'local_incidencias'), ['for' => 'filtro-curso', 'class' => 'font-weight-bold']);
+$cursoOptions = [0 => get_string('all_my_courses', 'local_incidencias')];
 foreach ($cursos as $curso) {
     $cursoOptions[(int)$curso->id] = format_string($curso->shortname ?: $curso->fullname);
 }
@@ -83,14 +83,14 @@ echo html_writer::select($cursoOptions, 'cursoid', $cursoSeleccionado, false, [
 ]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-5 mb-2 mb-md-0');
-echo html_writer::tag('label', 'Buscar alumno', ['for' => 'filtro-q', 'class' => 'font-weight-bold']);
+echo html_writer::tag('label', get_string('search_student', 'local_incidencias'), ['for' => 'filtro-q', 'class' => 'font-weight-bold']);
 echo html_writer::empty_tag('input', [
     'type' => 'text', 'id' => 'filtro-q', 'name' => 'q', 'value' => $busqueda,
-    'placeholder' => 'Nombre o apellidos...', 'class' => 'form-control',
+    'placeholder' => get_string('search_student_placeholder', 'local_incidencias'), 'class' => 'form-control',
 ]);
 echo html_writer::end_div();
 echo html_writer::start_div('col-md-2');
-echo html_writer::tag('button', 'Filtrar', ['type' => 'submit', 'class' => 'btn btn-primary btn-block']);
+echo html_writer::tag('button', get_string('filter', 'local_incidencias'), ['type' => 'submit', 'class' => 'btn btn-primary btn-block']);
 echo html_writer::end_div();
 echo html_writer::end_div();
 echo html_writer::end_tag('form');
@@ -98,13 +98,17 @@ echo html_writer::end_tag('form');
 if (empty($registros)) {
     echo $OUTPUT->notification(
         empty($cursos)
-            ? 'No tienes cursos accesibles para registrar seguimientos.'
-            : 'No se han encontrado alumnos activos con relación de estudiante en estos cursos.',
+            ? get_string('teacher_no_courses', 'local_incidencias')
+            : get_string('teacher_no_students', 'local_incidencias'),
         \core\output\notification::NOTIFY_INFO
     );
 } else {
     $table = new html_table();
-    $table->head = ['Alumno', 'Curso', 'Acción'];
+    $table->head = [
+        get_string('student', 'local_incidencias'),
+        get_string('course', 'local_incidencias'),
+        get_string('action', 'local_incidencias'),
+    ];
     $table->attributes['class'] = 'table table-striped table-hover generaltable';
     foreach ($registros as $registro) {
         $siguienteUrl = new moodle_url('/local/incidencias/profesor/seguimiento.php', [
@@ -114,7 +118,7 @@ if (empty($registros)) {
         $table->data[] = [
             fullname($registro),
             format_string($registro->cursosname ?: $registro->cursofullname),
-            html_writer::link($siguienteUrl, 'Seleccionar →', ['class' => 'btn btn-sm btn-primary']),
+            html_writer::link($siguienteUrl, get_string('select', 'local_incidencias') . ' →', ['class' => 'btn btn-sm btn-primary']),
         ];
     }
     echo html_writer::table($table);

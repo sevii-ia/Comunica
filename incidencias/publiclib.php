@@ -93,9 +93,13 @@ function local_incidencias_public_is_replay(string $endpoint, array $payload): b
 }
 
 /**
- * Return the configured optional speech service URL.
+ * Return the configured legacy speech service URL.
+ *
+ * The active public dictation flow uses browser SpeechRecognition and does not
+ * call this helper. It remains for the legacy speech.php endpoint only.
  *
  * @return string Empty when speech-to-text is disabled or not configured.
+ * @deprecated Since 2026112814. Retained for legacy speech.php compatibility.
  */
 function local_incidencias_speech_service_url(): string {
     $enabled = (bool)get_config('local_incidencias', 'speechenabled');

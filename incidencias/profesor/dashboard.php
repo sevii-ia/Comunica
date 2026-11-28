@@ -18,7 +18,7 @@ function local_incidencias_calculate_metrics($incidencias, $config): array {
             $contadores[$clase]++;
         }
 
-        $curso = $incidencia->cursosname ?: 'Curso #' . $incidencia->cursoid;
+        $curso = $incidencia->cursosname ?: get_string('course_number', 'local_incidencias', $incidencia->cursoid);
         if (!isset($concentracionRaw[$curso])) {
             $concentracionRaw[$curso] = [
                 'nombre' => $curso,
@@ -55,7 +55,7 @@ function local_incidencias_update_student_week(&$alumnosRaw, $incidencia, $alumn
             ? trim($incidencia->asoc_firstname . ' ' . $incidencia->asoc_lastname)
             : trim($incidencia->alumno_firstname . ' ' . $incidencia->alumno_lastname);
         $alumnosRaw[$alumnoid] = [
-            'nombre' => $nombre ?: 'Alumno #' . $alumnoid,
+            'nombre' => $nombre ?: get_string('student_number', 'local_incidencias', $alumnoid),
             'semanas' => array_fill(0, 6, null),
         ];
     }
@@ -74,17 +74,19 @@ function local_incidencias_build_notices($incidencias, $config, $returnparams = 
     foreach ($incidencias as $incidencia) {
         if (!empty($incidencia->alumnocreaincidencia)) {
             $persona = trim($incidencia->alumno_firstname . ' ' . $incidencia->alumno_lastname);
-            $persona = $persona ?: 'Alumno #' . $incidencia->alumnocreaincidencia;
+            $persona = $persona ?: get_string('student_number', 'local_incidencias', $incidencia->alumnocreaincidencia);
         } else if (!empty($incidencia->profesorcreaincidencia)) {
             $nombre = trim($incidencia->prof_firstname . ' ' . $incidencia->prof_lastname);
-            $persona = 'Docente: ' . ($nombre ?: 'Profesor #' . $incidencia->profesorcreaincidencia);
+            $persona = get_string('teacher_to_student', 'local_incidencias',
+                $nombre ?: get_string('teacher_number', 'local_incidencias', $incidencia->profesorcreaincidencia));
         } else {
-            $persona = 'Registro anónimo';
+            $persona = get_string('anonymous_record', 'local_incidencias');
         }
 
         if (!empty($incidencia->alumnoasociado)) {
             $nombre = trim($incidencia->asoc_firstname . ' ' . $incidencia->asoc_lastname);
-            $persona .= ' → Alumno: ' . ($nombre ?: 'Alumno #' . $incidencia->alumnoasociado);
+            $persona .= ' → ' . get_string('student_to_student', 'local_incidencias',
+                $nombre ?: get_string('student_number', 'local_incidencias', $incidencia->alumnoasociado));
         }
 
         $descripcion = preg_replace('/^\[Reportado por:.*?\]\s*/u', '', (string)$incidencia->incidencias);
@@ -98,7 +100,7 @@ function local_incidencias_build_notices($incidencias, $config, $returnparams = 
             'gravedadlabel' => $config['gravedades'][$incidencia->gravedad]
                 ?? ucfirst($incidencia->gravedad),
             'descripcion' => trim(strip_tags($descripcion)),
-            'curso' => $incidencia->cursosname ?: 'Curso #' . $incidencia->cursoid,
+            'curso' => $incidencia->cursosname ?: get_string('course_number', 'local_incidencias', $incidencia->cursoid),
             'fecha' => userdate($incidencia->timecreated, '%d/%m/%Y %H:%M'),
             'gestionarurl' => (new moodle_url('/local/incidencias/profesor/incidencia.php', [
                 'id' => (int)$incidencia->id,
@@ -112,8 +114,8 @@ function local_incidencias_build_navilens($avisos, $config, $returnparams = []):
     $result = [];
     foreach ($avisos as $aviso) {
         $scope = !empty($aviso->cursoid)
-            ? ($aviso->cursosname ?: 'Curso #' . $aviso->cursoid)
-            : 'Sin asignar';
+            ? ($aviso->cursosname ?: get_string('course_number', 'local_incidencias', $aviso->cursoid))
+            : get_string('unassigned', 'local_incidencias');
         $result[] = [
             'id' => (int)$aviso->id,
             'ubicacion' => $aviso->ubicacion,
@@ -142,8 +144,8 @@ function local_incidencias_build_students($alumnosRaw, $config): array {
             $semanas[] = [
                 'clase' => $senal !== null ? ($config['clases'][$senal] ?? 'verde') : 'blanco',
                 'titulo' => $senal !== null
-                    ? ($config['gravedades'][$senal] ?? 'Verde · Normal')
-                    : 'Sin incidencias registradas',
+                    ? ($config['gravedades'][$senal] ?? get_string('severity_green_normal', 'local_incidencias'))
+                    : get_string('teacher_no_incidents', 'local_incidencias'),
             ];
         }
         $alumnos[] = ['nombre' => $alumno['nombre'], 'semanas' => $semanas];
@@ -159,7 +161,10 @@ function local_incidencias_build_concentration($concentracionRaw, $config): arra
     foreach ($concentracionRaw as $curso) {
         $concentracion[] = [
             'nombre' => $curso['nombre'],
-            'totaltexto' => $curso['total'] . ($curso['total'] === 1 ? ' registro' : ' registros'),
+            'totaltexto' => $curso['total'] . ' ' . get_string(
+                $curso['total'] === 1 ? 'teacher_records_count_one' : 'teacher_records_count_many',
+                'local_incidencias'
+            ),
             'clase' => $config['clases'][$curso['maxima']] ?? 'verde',
             'nivel' => $config['gravedades'][$curso['maxima']] ?? ucfirst($curso['maxima']),
         ];
@@ -171,7 +176,7 @@ function local_incidencias_build_week_labels(): array {
     $labels = [];
     for ($i = 0; $i < 6; $i++) {
         $labels[] = [
-            'label' => 'S' . ($i + 1),
+            'label' => get_string('teacher_week_short', 'local_incidencias') . ($i + 1),
             'fecha' => userdate(time() - ((5 - $i) * 7 * DAYSECS), '%d/%m'),
         ];
     }
@@ -233,7 +238,7 @@ function local_incidencias_dashboard_data($user, $esAdmin, $cursoSeleccionado, $
     );
     $nombreCurso = $cursoSeleccionado > 0
         ? format_string($cursos[$cursoSeleccionado]->shortname ?: $cursos[$cursoSeleccionado]->fullname)
-        : 'Todos los cursos';
+        : get_string('all_courses', 'local_incidencias');
 
     return [
         'docentenombre' => fullname($user),

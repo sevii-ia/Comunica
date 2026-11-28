@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'nopermissions',
             'error',
             new moodle_url('/'),
-            'usar el curso seleccionado'
+            get_string('permission_selected_course', 'local_incidencias')
         );
     }
 
@@ -69,7 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $DB->insert_record('local_incidencias', $registro);
         redirect(
             new moodle_url('/local/incidencias/alumno/index.php'),
-            'Gracias por contárnoslo. Tu registro se ha guardado correctamente.',
+            get_string('student_create_saved', 'local_incidencias'),
             null,
             \core\output\notification::NOTIFY_SUCCESS
         );
@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/incidencias/alumno/crear.php'));
-$PAGE->set_title('¿Cómo estoy hoy?');
+$PAGE->set_title(get_string('student_today_title', 'local_incidencias'));
 $PAGE->set_heading('');
 $PAGE->add_body_class('faro-alumno-full');
 
@@ -90,11 +90,12 @@ $alumnocsspath = __DIR__ . '/style.css';
 $PAGE->requires->css(new moodle_url('/local/incidencias/alumno/style.css', [
     'v' => file_exists($alumnocsspath) ? filemtime($alumnocsspath) : 1,
 ]));
+local_incidencias_require_js_strings();
 
 if (empty($cursosAlumno)) {
     echo $OUTPUT->header();
     echo $OUTPUT->notification(
-        'No puedes crear una incidencia hasta que tengas un curso activo con relación de estudiante.',
+        get_string('student_no_courses', 'local_incidencias'),
         \core\output\notification::NOTIFY_WARNING
     );
     echo $OUTPUT->footer();
@@ -111,6 +112,7 @@ foreach ($cursosAlumno as $curso) {
 $cursoActivo = $cursosAlumno[$cursoid] ?? $primerCurso;
 
 $templatecontext = [
+    'contentlang' => current_language(),
     'nombrealumno' => fullname($USER),
     'curso' => format_string($cursoActivo->shortname ?: $cursoActivo->fullname),
     'tienecursos' => count($cursosLista) > 1,

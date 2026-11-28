@@ -4,59 +4,59 @@
     {{! CABECERA }}
     <div class="teacher-dashboard__topbar">
         <div>
-            <p class="teacher-dashboard__eyebrow">Acompañamiento y seguimiento</p>
-            <h2 id="teacher-dashboard-title">Seguimiento del alumnado</h2>
+            <p class="teacher-dashboard__eyebrow">{{#str}}teacher_dashboard_eyebrow, local_incidencias{{/str}}</p>
+            <h2 id="teacher-dashboard-title">{{#str}}teacher_dashboard_title, local_incidencias{{/str}}</h2>
             <p class="teacher-dashboard__subtitle">{{docentenombre}} · {{nombrecurso}}</p>
         </div>
         <a class="teacher-dashboard__new" href="{{crearurl}}">
-            <span aria-hidden="true">+</span> Nuevo seguimiento
+            <span aria-hidden="true">+</span> {{#str}}teacher_dashboard_new, local_incidencias{{/str}}
         </a>
     </div>
 
     {{! FILTROS DE BÚSQUEDA (Curso y Color) }}
     <form class="teacher-dashboard__filters" method="get" action="{{formurl}}">
         <label for="teacher-filter-course">
-            <span>Curso</span>
+            <span>{{#str}}course, local_incidencias{{/str}}</span>
             <select id="teacher-filter-course" name="cursoid">
-                <option value="0">Todos los cursos</option>
+                <option value="0">{{#str}}all_courses, local_incidencias{{/str}}</option>
                 {{#cursos}}
                     <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
                 {{/cursos}}
             </select>
         </label>
         <label for="teacher-filter-color">
-            <span>Nivel / Color</span>
+            <span>{{#str}}severity_level_color, local_incidencias{{/str}}</span>
             <select id="teacher-filter-color" name="color">
-                <option value="">Todos los colores</option>
+                <option value="">{{#str}}all_colours, local_incidencias{{/str}}</option>
                 {{#colores}}
                     <option value="{{valor}}" {{#selected}}selected{{/selected}}>{{etiqueta}}</option>
                 {{/colores}}
             </select>
         </label>
-        <button class="teacher-dashboard__filter-button" type="submit">Aplicar filtros</button>
+        <button class="teacher-dashboard__filter-button" type="submit">{{#str}}apply_filters, local_incidencias{{/str}}</button>
     </form>
 
     {{! TARJETAS DE RESUMEN (KPIs: incidencias rojas, amarillas, verdes y total) }}
-    <section class="teacher-dashboard__summary" aria-label="Resumen de seguimiento">
+    <section class="teacher-dashboard__summary" aria-label="{{#str}}teacher_summary, local_incidencias{{/str}}">
         <article class="summary-card summary-card--rojo">
-            <span class="summary-card__label">Incidencias en rojo</span>
+            <span class="summary-card__label">{{#str}}teacher_red_count, local_incidencias{{/str}}</span>
             <strong>{{resumen.diasrojo}}</strong>
-            <small>atención prioritaria</small>
+            <small>{{#str}}teacher_red_note, local_incidencias{{/str}}</small>
         </article>
         <article class="summary-card summary-card--amarillo">
-            <span class="summary-card__label">Incidencias en amarillo</span>
+            <span class="summary-card__label">{{#str}}teacher_yellow_count, local_incidencias{{/str}}</span>
             <strong>{{resumen.diasamarillo}}</strong>
-            <small>en observación</small>
+            <small>{{#str}}teacher_yellow_note, local_incidencias{{/str}}</small>
         </article>
         <article class="summary-card summary-card--verde">
-            <span class="summary-card__label">Incidencias en verde</span>
+            <span class="summary-card__label">{{#str}}teacher_green_count, local_incidencias{{/str}}</span>
             <strong>{{resumen.diasverde}}</strong>
-            <small>seguimiento normal</small>
+            <small>{{#str}}teacher_green_note, local_incidencias{{/str}}</small>
         </article>
         <article class="summary-card summary-card--total">
-            <span class="summary-card__label">Total seguimientos</span>
+            <span class="summary-card__label">{{#str}}teacher_total_count, local_incidencias{{/str}}</span>
             <strong>{{resumen.total}}</strong>
-            <small>registros en el filtro</small>
+            <small>{{#str}}teacher_total_note, local_incidencias{{/str}}</small>
         </article>
     </section>
 
@@ -67,8 +67,8 @@
         <article class="dashboard-panel dashboard-panel--alerts">
             <div class="dashboard-panel__heading">
                 <div>
-                    <p class="dashboard-panel__kicker">Historial completo</p>
-                    <h3>Registros de seguimiento</h3>
+                    <p class="dashboard-panel__kicker">{{#str}}teacher_history, local_incidencias{{/str}}</p>
+                    <h3>{{#str}}teacher_records, local_incidencias{{/str}}</h3>
                 </div>
                 <span class="dashboard-panel__count">{{totalincidencias}}</span>
             </div>
@@ -76,7 +76,7 @@
             {{^tieneavisos}}
                 <div class="dashboard-empty">
                     <span aria-hidden="true">✓</span>
-                    <p>No hay registros de seguimiento con estos filtros.</p>
+                    <p>{{#str}}teacher_no_records, local_incidencias{{/str}}</p>
                 </div>
             {{/tieneavisos}}
 
@@ -84,7 +84,7 @@
                 <div class="alert-list">
                     {{#avisos}}
                         <div class="alert-row">
-                            <a class="alert-row__action" href="{{gestionarurl}}">Ver / gestionar</a>
+                            <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
                             <span class="severity-dot severity-dot--{{clasegravedad}}" aria-hidden="true"></span>
                             <div class="alert-row__content">
                                 <div class="alert-row__title-line">
@@ -104,26 +104,26 @@
         <article class="dashboard-panel dashboard-panel--signals">
             <div class="dashboard-panel__heading">
                 <div>
-                    <p class="dashboard-panel__kicker">Evolución semanal</p>
-                    <h3>Estado del curso <span>(últimas 6 semanas)</span></h3>
+                    <p class="dashboard-panel__kicker">{{#str}}teacher_weekly_evolution, local_incidencias{{/str}}</p>
+                    <h3>{{#str}}teacher_course_state, local_incidencias{{/str}} <span>({{#str}}teacher_last_six_weeks, local_incidencias{{/str}})</span></h3>
                 </div>
             </div>
 
             {{^tienealumnos}}
                 <div class="dashboard-empty dashboard-empty--compact">
-                    <p>Aún no hay suficientes registros identificados para mostrar la evolución por alumno.</p>
+                    <p>{{#str}}teacher_not_enough_students, local_incidencias{{/str}}</p>
                 </div>
             {{/tienealumnos}}
 
             {{#tienealumnos}}
                 <div class="signal-table">
                     <table class="signal-table__grid">
-                        <caption class="faro-sr-only">Evolución semanal por alumno</caption>
+                        <caption class="faro-sr-only">{{#str}}teacher_weekly_by_student, local_incidencias{{/str}}</caption>
                         <thead>
                             <tr class="signal-table__head">
-                                <th scope="col">Alumno</th>
+                                <th scope="col">{{#str}}student, local_incidencias{{/str}}</th>
                         {{#semanalabels}}
-                                <th scope="col" title="Semana desde {{fecha}}">{{label}}</th>
+                                <th scope="col" title="{{#str}}teacher_week_from, local_incidencias{{/str}} {{fecha}}">{{label}}</th>
                         {{/semanalabels}}
                             </tr>
                         </thead>
@@ -140,9 +140,9 @@
                     </table>
                 </div>
                 <div class="signal-legend">
-                    <span><i class="signal-cell--verde" aria-hidden="true"></i> Verde · Seguimiento normal</span>
-                    <span><i class="signal-cell--amarillo" aria-hidden="true"></i> Amarillo · Observación</span>
-                    <span><i class="signal-cell--rojo" aria-hidden="true"></i> Rojo · Prioritario</span>
+                    <span><i class="signal-cell--verde" aria-hidden="true"></i> {{#str}}teacher_legend_green, local_incidencias{{/str}}</span>
+                    <span><i class="signal-cell--amarillo" aria-hidden="true"></i> {{#str}}teacher_legend_yellow, local_incidencias{{/str}}</span>
+                    <span><i class="signal-cell--rojo" aria-hidden="true"></i> {{#str}}teacher_legend_red, local_incidencias{{/str}}</span>
                 </div>
             {{/tienealumnos}}
         </article>
@@ -152,16 +152,16 @@
     <section class="dashboard-panel dashboard-panel--navilens" aria-labelledby="navilens-title">
         <div class="dashboard-panel__heading">
             <div>
-                <p class="dashboard-panel__kicker">Reportes anónimos</p>
-                <h3 id="navilens-title">Avisos NaviLens</h3>
+                <p class="dashboard-panel__kicker">{{#str}}teacher_anonymous_reports, local_incidencias{{/str}}</p>
+                <h3 id="navilens-title">{{#str}}teacher_navilens_reports, local_incidencias{{/str}}</h3>
             </div>
-            <span class="dashboard-panel__count" title="Avisos abiertos o en seguimiento">{{avisosnavilensabiertos}}</span>
+            <span class="dashboard-panel__count" title="{{#str}}teacher_open_or_followup, local_incidencias{{/str}}">{{avisosnavilensabiertos}}</span>
         </div>
-        <p class="dashboard-panel__note">Abiertos o en seguimiento: {{avisosnavilensabiertos}} · Total visible: {{totalavisosnavilens}}.</p>
+        <p class="dashboard-panel__note">{{#str}}teacher_open_or_followup, local_incidencias{{/str}}: {{avisosnavilensabiertos}} · {{#str}}teacher_total_visible, local_incidencias{{/str}}: {{totalavisosnavilens}}.</p>
 
         {{^tieneavisosnavilens}}
             <div class="dashboard-empty dashboard-empty--compact">
-                <p>No hay avisos NaviLens visibles para este alcance.</p>
+                <p>{{#str}}teacher_no_navilens, local_incidencias{{/str}}</p>
             </div>
         {{/tieneavisosnavilens}}
 
@@ -179,7 +179,7 @@
                             {{#tienetexto}}<p>{{texto}}</p>{{/tienetexto}}
                             <small>{{scope}} · {{fecha}}</small>
                         </div>
-                        <a class="alert-row__action" href="{{gestionarurl}}">Ver / gestionar</a>
+                        <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
                     </div>
                 {{/avisosnavilens}}
             </div>
@@ -190,15 +190,15 @@
     <section class="dashboard-panel dashboard-panel--concentration">
         <div class="dashboard-panel__heading">
             <div>
-                <p class="dashboard-panel__kicker">Visión general</p>
-                <h3>Estado por curso</h3>
+                <p class="dashboard-panel__kicker">{{#str}}teacher_overview, local_incidencias{{/str}}</p>
+                <h3>{{#str}}teacher_by_course, local_incidencias{{/str}}</h3>
             </div>
-            <span class="dashboard-panel__muted">Nivel máximo activo según los filtros</span>
+            <span class="dashboard-panel__muted">{{#str}}teacher_maximum_level, local_incidencias{{/str}}</span>
         </div>
 
         {{^tieneconcentracion}}
             <div class="dashboard-empty dashboard-empty--compact">
-                <p>No hay datos de cursos todavía.</p>
+                <p>{{#str}}teacher_no_course_data, local_incidencias{{/str}}</p>
             </div>
         {{/tieneconcentracion}}
 
@@ -208,7 +208,7 @@
                     <div class="concentration-card concentration-card--{{clase}}">
                         <strong>{{nombre}}</strong>
                         <span>{{totaltexto}}</span>
-                        <span class="concentration-card__level">Nivel: {{nivel}}</span>
+                        <span class="concentration-card__level">{{#str}}severity, local_incidencias{{/str}}: {{nivel}}</span>
                     </div>
                 {{/concentracion}}
             </div>
@@ -217,6 +217,6 @@
 
     {{! NOTA AL PIE }}
     <p class="teacher-dashboard__footnote">
-        El semáforo resume el nivel de seguimiento registrado cada semana (Verde: normal / sin incidencias, Amarillo: observación, Rojo: atención prioritaria).
+        {{#str}}teacher_dashboard_footnote, local_incidencias{{/str}}
     </p>
 </main>
