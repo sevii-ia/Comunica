@@ -164,5 +164,5 @@ if (!$error && !$enviado) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->render_from_template('local_incidencias/publico_semaforo', $templatecontext);
+echo $OUTPUT->render_from_template('local_incidencias/publico_navilens_incidencias', $templatecontext);
 echo $OUTPUT->footer();
