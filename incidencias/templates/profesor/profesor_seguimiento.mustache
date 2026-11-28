@@ -1,0 +1,253 @@
+{{! Paso 2: Registro interactivo de seguimiento - local_incidencias }}
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600&display=swap" rel="stylesheet">
+
+<div class="faro-wrap"
+     id="faro-app"
+     data-action-url="{{actionurl}}"
+     data-sesskey="{{sesskey}}"
+     data-alumnoid="{{alumnoid}}"
+     data-cursoid="{{cursoid}}"
+     data-grupoid="{{grupoid}}">
+
+    <div class="faro-lti">
+        <div class="faro-bar">
+            <div class="faro-bar__student">
+                <span class="faro-bar__kicker">Registrar seguimiento · Paso 2 de 2</span>
+                <strong>{{nombrealumno}}</strong>
+                <span>{{cursogrupo}}</span>
+            </div>
+            <a href="{{volvercrearurl}}" class="btn btn-outline-secondary btn-sm">← Cambiar alumno</a>
+        </div>
+
+        <div class="faro-stage" id="faro-stage"></div>
+    </div>
+</div>
+
+{{#js}}
+(function() {
+    const app = document.getElementById("faro-app");
+    const stage = document.getElementById("faro-stage");
+    if (!app || !stage) return;
+
+    const cfg = {
+        actionUrl: app.dataset.actionUrl,
+        sesskey:   app.dataset.sesskey,
+        alumnoid:  app.dataset.alumnoid,
+        cursoid:   app.dataset.cursoid,
+        grupoid:   app.dataset.grupoid
+    };
+
+    const face = (m, c, s = 105) => `<svg viewBox="0 0 110 110" width="${s}"><circle cx="55" cy="55" r="48" fill="${c}"/><circle cx="39" cy="46" r="6" fill="#0b3b45"/><circle cx="71" cy="46" r="6" fill="#0b3b45"/><path d="${m}" stroke="#0b3b45" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+    const G = face("M33 66 Q55 88 77 66", "#8fd6a8");
+    const Y = face("M36 72 L74 72", "#ffe08a");
+    const R = face("M33 80 Q55 60 77 80", "#f7a29a");
+
+    const P = b => `<svg viewBox="0 0 80 64"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/>${b}</svg>`;
+    const kid = (x, c) => `<circle cx="${x}" cy="24" r="7" fill="${c}"/><rect x="${x-8}" y="33" width="16" height="20" rx="7" fill="${c}"/>`;
+
+    const I = {
+        amigos:    P(kid(24, "#0e7c86") + kid(40, "#ffc94d") + kid(56, "#3fae7a")),
+        solo:      P(kid(40, "#0e7c86")),
+        clase:     P('<rect x="14" y="12" width="52" height="30" rx="3" fill="#2f6b4f"/><path d="M22 24h20M22 32h30" stroke="#fff" stroke-width="3"/>'),
+        patio:     P('<circle cx="40" cy="26" r="14" fill="#3fae7a"/><rect x="37" y="36" width="6" height="16" fill="#8a5a3c"/><rect x="10" y="52" width="60" height="4" fill="#3fae7a"/>'),
+        pasillo:   P('<path d="M18 56L32 14H48L62 56Z" fill="#cfe2e7"/><rect x="35" y="18" width="10" height="16" fill="#0e7c86"/>'),
+        comedor:   P('<circle cx="40" cy="34" r="16" fill="#fff" stroke="#5b7b82" stroke-width="3"/><rect x="16" y="18" width="3" height="32" fill="#5b7b82"/><rect x="61" y="18" width="3" height="32" fill="#5b7b82"/>'),
+        casa:      P('<path d="M16 34L40 14L64 34V54H16Z" fill="#ffc94d"/><rect x="34" y="38" width="12" height="16" fill="#8a5a3c"/>'),
+        bus:       P('<rect x="12" y="16" width="56" height="30" rx="6" fill="#ffc94d"/><rect x="18" y="22" width="14" height="10" fill="#fff"/><rect x="36" y="22" width="14" height="10" fill="#fff"/><circle cx="24" cy="48" r="5" fill="#0b3b45"/><circle cx="56" cy="48" r="5" fill="#0b3b45"/>'),
+        risa:      P('<path d="M14 14h52v28H36l-10 10V42H14z" fill="#f7a29a"/><text x="40" y="34" text-anchor="middle" font-size="14" font-weight="700" fill="#0b3b45" font-family="sans-serif">ja ja</text>'),
+        empujon:   P('<path d="M14 34h34l-10-10M48 34l-10 10" stroke="#ef6a5a" stroke-width="6" fill="none" stroke-linecap="round"/>' + kid(62, "#0e7c86").replace('cy="24"', 'cy="22"')),
+        pelea:     P('<path d="M20 20l40 24M60 20L20 44" stroke="#ef6a5a" stroke-width="6" stroke-linecap="round"/>'),
+        cansado:   P('<text x="40" y="42" text-anchor="middle" font-size="22" font-weight="700" fill="#0e7c86" font-family="sans-serif">z z</text>'),
+        nervios:   P('<path d="M14 32q6-10 12 0t12 0t12 0t12 0" stroke="#0e7c86" stroke-width="5" fill="none"/>'),
+        nose:      P('<text x="40" y="45" text-anchor="middle" font-size="30" font-weight="700" fill="#0e7c86" font-family="sans-serif">?</text>'),
+        jugar:     P('<circle cx="40" cy="32" r="16" fill="#fff" stroke="#0b3b45" stroke-width="3"/><path d="M28 24l24 16M52 24L28 40" stroke="#0b3b45" stroke-width="2"/>'),
+        aprender:  P('<rect x="18" y="16" width="44" height="32" rx="3" fill="#0e7c86"/><path d="M40 16v32" stroke="#fff" stroke-width="3"/>'),
+        tutora:    P(kid(40, "#7a5cc9")),
+        orient:    P(kid(40, "#2f6bb3")),
+        familia:   P(kid(26, "#7a5cc9") + kid(54, "#2f6bb3")),
+        tranquilo: P('<path d="M16 46q24-30 48 0z" fill="#cfe2e7"/><circle cx="40" cy="28" r="6" fill="#ffc94d"/>'),
+        contar:    P('<path d="M14 14h52v28H36l-10 10V42H14z" fill="#cfe2e7"/><path d="M22 24h36M22 32h24" stroke="#0b3b45" stroke-width="3"/>'),
+        no:        P('<path d="M28 20v24M52 20v24" stroke="#5b7b82" stroke-width="8" stroke-linecap="round"/>')
+    };
+
+    const ADULTS = [
+        ["tutora", "Tutor/a"],
+        ["orient", "Orientación"],
+        ["familia", "Familia"]
+    ];
+
+    const FLOW = {
+        verde: [
+            { q: "¿Qué ha ido bien?", key: "bien", opts: [["jugar", "Jugar"], ["amigos", "Con amigos"], ["aprender", "Aprender algo"], ["casa", "Algo de casa"]] },
+            { q: "En el recreo, ¿con quién ha estado?", key: "recreo", opts: [["amigos", "Con amigos"], ["solo", "Solo o sola"], ["clase", "No ha salido"]] },
+            { q: "¿Quiere hablar con alguien?", key: "hablar", opts: [...ADULTS, ["no", "No, gracias"]] }
+        ],
+        amarillo: [
+            { q: "¿Dónde se ha sentido regular?", hint: "Elige una opción.", key: "donde", opts: [["clase", "En clase"], ["patio", "En el patio"], ["pasillo", "En el pasillo"], ["comedor", "En el comedor"], ["bus", "En el autobús"], ["casa", "En casa"]] },
+            { q: "¿Qué ha pasado?", key: "que", opts: [["solo", "Se ha sentido solo/a"], ["risa", "Se han reído de él/ella"], ["pelea", "Una discusión"], ["nervios", "Nervios"], ["cansado", "Cansancio"], ["nose", "No lo sabe"]] },
+            { q: "En el recreo, ¿con quién ha estado?", key: "recreo", opts: [["amigos", "Con amigos"], ["solo", "Solo o sola"], ["clase", "No ha salido"]] },
+            { q: "¿Quiere hablar con alguien?", key: "hablar", opts: [...ADULTS, ["no", "No, gracias"]] }
+        ],
+        rojo_contar: [
+            { q: "¿Qué pasa?", key: "que", opts: [["risa", "Se ríen de él/ella"], ["empujon", "Golpes o empujones"], ["solo", "Aislamiento / solo/a"], ["pelea", "Insultos o cosas feas"], ["nervios", "Tiene miedo"], ["nose", "Otra cosa"]] },
+            { q: "¿Dónde pasa?", key: "donde", opts: [["clase", "En clase"], ["patio", "En el patio"], ["pasillo", "En el pasillo"], ["comedor", "En el comedor"], ["bus", "En el autobús"], ["casa", "Fuera del centro"]] },
+            { q: "¿Con quién lo tratamos?", key: "hablar", opts: ADULTS }
+        ],
+        rojo_adulto: [
+            { q: "¿Con quién quiere hablar?", key: "hablar", opts: ADULTS }
+        ]
+    };
+
+    const S = { color: null, gravedad: null, flow: null, step: 0, labels: {}, end: null };
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    function dots(n, t) {
+        return `<div class="faro-dots">${Array.from({ length: t }, (_, i) => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+    }
+
+    function construirHistoria() {
+        const partes = [];
+        if (S.color === "verde") {
+            partes.push("Ha ido bien.");
+            if (S.labels.bien) partes.push("Lo positivo: " + S.labels.bien + ".");
+            if (S.labels.recreo) partes.push("En el recreo: " + S.labels.recreo + ".");
+            if (S.labels.hablar) partes.push("Hablar con alguien: " + S.labels.hablar + ".");
+        } else if (S.color === "amarillo") {
+            partes.push("Se ha sentido regular.");
+            if (S.labels.donde) partes.push("Lugar: " + S.labels.donde + ".");
+            if (S.labels.que) partes.push("Motivo: " + S.labels.que + ".");
+            if (S.labels.recreo) partes.push("En el recreo: " + S.labels.recreo + ".");
+            if (S.labels.hablar) partes.push("Hablar con alguien: " + S.labels.hablar + ".");
+        } else if (S.color === "rojo") {
+            partes.push("Situación prioritaria (Mal).");
+            if (S.end === "tranquilo") {
+                partes.push("Necesita un sitio tranquilo hoy.");
+            } else if (S.end === "ahora_no") {
+                partes.push("Prefiere no hablar ahora mismo; requiere observación.");
+            } else {
+                if (S.labels.que) partes.push("Qué pasa: " + S.labels.que + ".");
+                if (S.labels.donde) partes.push("Dónde pasa: " + S.labels.donde + ".");
+                if (S.labels.hablar) partes.push("Derivación / hablar con: " + S.labels.hablar + ".");
+            }
+        }
+        return partes.join(" ");
+    }
+
+    function stepView() {
+        if (!S.color) {
+            return `
+                <p class="faro-q">¿Cómo se encuentra el alumno hoy?</p>
+                <p class="faro-hint">Selecciona una cara para definir la gravedad del seguimiento.</p>
+                <div class="faro-faces">
+                    <button type="button" class="faro-face" data-c="verde" data-g="leve">${G}Bien (Verde)</button>
+                    <button type="button" class="faro-face" data-c="amarillo" data-g="moderada">${Y}Regular (Amarillo)</button>
+                    <button type="button" class="faro-face" data-c="rojo" data-g="grave">${R}Mal (Rojo)</button>
+                </div>`;
+        }
+
+        if (S.color === "rojo" && !S.flow) {
+            return `
+                <div class="faro-calm"><b>Atención prioritaria (Rojo)</b>Selecciona qué necesita el alumno en este momento.</div>
+                <div class="faro-opts" style="grid-template-columns:minmax(0,1fr);max-width:520px">
+                    <button type="button" class="faro-opt big" data-f="rojo_adulto">${I.tutora}Quiere hablar con un adulto hoy</button>
+                    <button type="button" class="faro-opt big" data-f="tranquilo">${I.tranquilo}Necesita un sitio tranquilo</button>
+                    <button type="button" class="faro-opt big" data-f="rojo_contar">${I.contar}Quiere contar qué pasa</button>
+                    <button type="button" class="faro-opt big soft" data-f="ahora_no">${I.no}Ahora no quiere hablar</button>
+                </div>
+                <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">Volver</button></div>`;
+        }
+
+        const f = FLOW[S.flow];
+        const st = f[S.step];
+        return `
+            ${dots(S.step, f.length)}
+            <p class="faro-q">${esc(st.q)}</p>
+            <p class="faro-hint">${esc(st.hint || "Pulsa una opción.")}</p>
+            <div class="faro-opts">
+                ${st.opts.map(([ic, l]) => `<button type="button" class="faro-opt" data-k="${st.key}" data-l="${esc(l)}">${I[ic]}${esc(l)}</button>`).join('')}
+            </div>
+            <div class="faro-foot"><button type="button" class="faro-lnk" data-a="back">Volver</button></div>`;
+    }
+
+    function endView() {
+        const historia = construirHistoria();
+        const badgeTexto = S.gravedad === "grave"
+            ? "Rojo · Grave (Prioritario)"
+            : (S.gravedad === "moderada" ? "Amarillo · Moderada" : "Verde · Leve");
+
+        return `
+            <div class="faro-summary-box">
+                <span class="faro-badge faro-badge--${S.gravedad}">${badgeTexto}</span>
+                <p style="font:600 22px Fredoka,sans-serif;margin:0 0 8px">Resumen del seguimiento</p>
+                <p style="font-size:14px;color:#4f6f76;margin:0 0 12px">Puedes revisar o completar el texto antes de guardarlo en el historial del alumno:</p>
+                <form method="post" action="${esc(cfg.actionUrl)}">
+                    <input type="hidden" name="sesskey" value="${esc(cfg.sesskey)}">
+                    <input type="hidden" name="alumnoid" value="${esc(cfg.alumnoid)}">
+                    <input type="hidden" name="cursoid" value="${esc(cfg.cursoid)}">
+                    <input type="hidden" name="grupoid" value="${esc(cfg.grupoid)}">
+                    <input type="hidden" name="gravedad" value="${esc(S.gravedad)}">
+                    <textarea class="faro-textarea" name="historia" rows="4" required>${esc(historia)}</textarea>
+                    <div class="faro-foot" style="justify-content:space-between;margin-top:16px">
+                        <button type="button" class="faro-lnk" data-a="back">← Cambiar respuestas</button>
+                        <button type="submit" class="faro-go">Guardar seguimiento</button>
+                    </div>
+                </form>
+            </div>`;
+    }
+
+    function render() {
+        stage.innerHTML = S.end ? endView() : stepView();
+    }
+
+    stage.addEventListener("click", e => {
+        const t = e.target.closest("[data-c],[data-f],[data-k],[data-a]");
+        if (!t) return;
+
+        if (t.dataset.c) {
+            S.color = t.dataset.c;
+            S.gravedad = t.dataset.g;
+            if (S.color !== "rojo") S.flow = S.color;
+            render();
+            return;
+        }
+        if (t.dataset.f) {
+            const f = t.dataset.f;
+            if (f === "tranquilo" || f === "ahora_no") {
+                S.end = f;
+            } else {
+                S.flow = f;
+            }
+            render();
+            return;
+        }
+        if (t.dataset.k) {
+            S.labels[t.dataset.k] = t.dataset.l;
+            const f = FLOW[S.flow];
+            if (S.step < f.length - 1) {
+                S.step++;
+            } else {
+                S.end = "fin";
+            }
+            render();
+            return;
+        }
+        if (t.dataset.a === "back") {
+            if (S.end) {
+                S.end = null;
+            } else if (S.step > 0) {
+                S.step--;
+            } else if (S.color === "rojo" && S.flow) {
+                S.flow = null;
+            } else {
+                S.color = null;
+                S.gravedad = null;
+                S.flow = null;
+                S.labels = {};
+            }
+            render();
+        }
+    });
+
+    render();
+})();
+{{/js}}
