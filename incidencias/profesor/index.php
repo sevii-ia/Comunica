@@ -28,3 +28,4 @@ $data = local_incidencias_dashboard_data(
 echo $OUTPUT->header();
 echo $OUTPUT->render_from_template('local_incidencias/profesor/profesor_dashboard', $data);
 echo $OUTPUT->footer();
+
