@@ -13,15 +13,17 @@ $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/incidencias/profesor/index.php'));
 $PAGE->set_title('Seguimiento del alumnado');
 $PAGE->set_heading('Seguimiento del alumnado');
+$csspath = __DIR__ . '/style.css';
+$version = file_exists($csspath) ? filemtime($csspath) : 1;
 $PAGE->requires->css(new moodle_url('/local/incidencias/profesor/style.css', ['v' => $version]));
 
-$grupo = optional_param('grupo', 0, PARAM_INT);
+$curso = optional_param('cursoid', 0, PARAM_INT);
 $color = optional_param('color', '', PARAM_ALPHA);
 
 $data = local_incidencias_dashboard_data(
     $USER,
     is_siteadmin($USER->id),
-    $grupo,
+    $curso,
     $color
 );
 

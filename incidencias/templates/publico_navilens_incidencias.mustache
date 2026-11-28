@@ -1,13 +1,13 @@
 <div class="faro-page{{#paso1}} faro-page--choice{{/paso1}}{{#paso3}} faro-page--details{{/paso3}}">
     {{#error}}
-        <div class="faro-message faro-message-error">
-            <h3>No se ha podido registrar la incidencia</h3>
+        <div class="faro-message faro-message-error" role="alert" tabindex="-1" data-autofocus-message>
+            <h1>No se ha podido registrar la incidencia</h1>
             <p>{{error}}</p>
         </div>
     {{/error}}
 
     {{#enviado}}
-        <div class="faro-message faro-message-success">
+        <div class="faro-message faro-message-success" role="status" aria-live="polite" tabindex="-1" data-autofocus-message>
             <div class="faro-success-icon" aria-hidden="true">
                 <svg viewBox="0 0 96 96" focusable="false">
                     <circle cx="48" cy="48" r="42" fill="#cfe2e7"/>
@@ -16,7 +16,7 @@
                     <path d="M28 57c6 8 14 11 20 11s14-3 20-11" fill="none" stroke="#0b3b45" stroke-width="5" stroke-linecap="round"/>
                 </svg>
             </div>
-            <h3>¡Gracias!</h3>
+            <h1>¡Gracias!</h1>
             <p><strong>Un profesor irá a arreglar el problema.</strong></p>
             <p class="faro-success-note">Gracias por contarlo.</p>
             <a href="{{urlbase}}" class="faro-button">Terminar</a>
@@ -26,9 +26,11 @@
     {{#paso1}}
         <div class="faro-header">
             <div class="faro-progress" aria-label="Paso 1 de 3">
+                <span class="faro-sr-only">Paso 1 de 3</span>
                 <span class="is-active"></span><span></span><span></span>
             </div>
-            <h2>¿Te ha pasado a ti o lo has visto?</h2>
+            <h1 id="publico-title-1">¿Te ha pasado a ti o lo has visto?</h1>
+            <button type="button" class="faro-speak" data-speech-target="publico-title-1" aria-pressed="false">🔊 Escuchar</button>
             <p>Toca una opción.</p>
         </div>
 
@@ -68,9 +70,11 @@
     {{#paso2}}
         <div class="faro-header">
             <div class="faro-progress" aria-label="Paso 2 de 3">
+                <span class="faro-sr-only">Paso 2 de 3</span>
                 <span class="is-active"></span><span class="is-active"></span><span></span>
             </div>
-            <h2>¿Qué ha pasado?</h2>
+            <h1 id="publico-title-2">¿Qué ha pasado?</h1>
+            <button type="button" class="faro-speak" data-speech-target="publico-title-2" aria-pressed="false">🔊 Escuchar</button>
             <p>Toca un dibujo.</p>
         </div>
 
@@ -101,9 +105,11 @@
     {{#paso3}}
         <div class="faro-header">
             <div class="faro-progress" aria-label="Paso 3 de 3">
+                <span class="faro-sr-only">Paso 3 de 3</span>
                 <span class="is-active"></span><span class="is-active"></span><span class="is-active"></span>
             </div>
-            <h2>Añadir información</h2>
+            <h1 id="publico-title-3">Añadir información</h1>
+            <button type="button" class="faro-speak" data-speech-target="publico-title-3" aria-pressed="false">🔊 Escuchar</button>
             <p>Este paso es opcional. Puedes escribir, dictar o enviar solo la opción elegida.</p>
         </div>
 
@@ -121,11 +127,14 @@
             <div class="faro-form-section">
                 <label for="txtDescripcion" class="faro-label">¿Quieres añadir algo más?</label>
                 <div class="faro-voice-row">
-                    <small id="estadoVoz">Puedes escribir o usar el micrófono.</small>
-                    <button type="button" id="btnVoz" class="faro-voice-button">🎤 Dictar</button>
+                    <small id="descripcion-ayuda">Este paso es opcional. Puedes escribir, dictar o enviar solo la opción elegida.</small>
+                    <button type="button" id="btnVoz" class="faro-voice-button"
+                            aria-controls="txtDescripcion" aria-describedby="estadoVoz" aria-pressed="false">🎤 Dictar</button>
                 </div>
                 <textarea name="descripcion" id="txtDescripcion" rows="4"
-                          placeholder="Escribe aquí más detalles (opcional)"></textarea>
+                          placeholder="Escribe aquí más detalles (opcional)"
+                          aria-describedby="descripcion-ayuda estadoVoz"></textarea>
+                <small id="estadoVoz" class="faro-voice-status" role="status" aria-live="polite">Puedes escribir o usar el micrófono.</small>
             </div>
 
             <button type="submit" class="faro-submit">Enviar incidencia</button>
@@ -137,13 +146,23 @@
 
         <script>
         document.addEventListener('DOMContentLoaded', function() {
+            const speechEnabled = {{#speechenabled}}true{{/speechenabled}}{{^speechenabled}}false{{/speechenabled}};
             const btnVoz = document.getElementById('btnVoz');
             const estadoVoz = document.getElementById('estadoVoz');
             const txtDescripcion = document.getElementById('txtDescripcion');
+
+            if (!speechEnabled) {
+                btnVoz.disabled = true;
+                btnVoz.setAttribute('aria-disabled', 'true');
+                estadoVoz.textContent = 'El dictado por voz no esta disponible. Puedes escribir el texto.';
+                return;
+            }
+
             const puedeGrabar = navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder;
 
             if (!puedeGrabar) {
                 btnVoz.disabled = true;
+                btnVoz.setAttribute('aria-pressed', 'false');
                 estadoVoz.textContent = 'Tu navegador no permite grabar audio aquí.';
                 return;
             }
@@ -224,15 +243,19 @@
 
                     grabadora.onstart = function() {
                         btnVoz.textContent = '⏹ Parar';
+                        btnVoz.setAttribute('aria-pressed', 'true');
                         estadoVoz.textContent = 'Habla ahora. Se parará tras 3 segundos sin hablar.';
-                        contextoAudio = new (window.AudioContext || window.webkitAudioContext)();
-                        analizadorAudio = contextoAudio.createAnalyser();
-                        analizadorAudio.fftSize = 2048;
-                        datosAudio = new Uint8Array(analizadorAudio.fftSize);
-                        const fuenteAudio = contextoAudio.createMediaStreamSource(stream);
-                        fuenteAudio.connect(analizadorAudio);
-                        ultimaVoz = Date.now();
-                        vigilarSilencio();
+                        const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+                        if (AudioContextCtor) {
+                            contextoAudio = new AudioContextCtor();
+                            analizadorAudio = contextoAudio.createAnalyser();
+                            analizadorAudio.fftSize = 2048;
+                            datosAudio = new Uint8Array(analizadorAudio.fftSize);
+                            const fuenteAudio = contextoAudio.createMediaStreamSource(stream);
+                            fuenteAudio.connect(analizadorAudio);
+                            ultimaVoz = Date.now();
+                            vigilarSilencio();
+                        }
                     };
 
                     grabadora.onerror = function() {
@@ -247,6 +270,7 @@
 
                         btnVoz.disabled = true;
                         btnVoz.textContent = '⏳ Transcribiendo...';
+                        btnVoz.setAttribute('aria-pressed', 'false');
                         estadoVoz.textContent = 'Transcribiendo...';
 
                         const audio = new Blob(fragmentos, {type: tipoAudio || 'audio/webm'});
@@ -274,8 +298,11 @@
                         } finally {
                             btnVoz.disabled = false;
                             btnVoz.textContent = '🎤 Dictar';
+                            btnVoz.setAttribute('aria-pressed', 'false');
                             grabadora = null;
                             fragmentos = [];
+                            txtDescripcion.focus();
+                            txtDescripcion.setSelectionRange(txtDescripcion.value.length, txtDescripcion.value.length);
                         }
                     };
 
@@ -294,3 +321,129 @@
         </script>
     {{/paso3}}
 </div>
+
+{{#js}}
+(function() {
+    const message = document.querySelector('[data-autofocus-message]');
+    if (message) {
+        message.focus();
+    }
+
+    const speechSupported = 'speechSynthesis' in window
+        && typeof window.SpeechSynthesisUtterance !== 'undefined';
+    const speechEngine = speechSupported ? window.speechSynthesis : null;
+    const speechLocale = normalizeSpeechLocale(
+        document.documentElement.getAttribute('lang')
+            || document.documentElement.lang
+            || (navigator.language || '')
+    );
+    let speechVoices = [];
+    let activeSpeechButton = null;
+
+    function normalizeSpeechLocale(value) {
+        const parts = String(value || '').trim().replace(/_/g, '-').split('-').filter(Boolean);
+        if (!parts.length || !/^[a-z]{2,3}$/i.test(parts[0])) {
+            return '';
+        }
+
+        const normalized = [parts[0].toLowerCase()];
+        parts.slice(1).forEach(part => {
+            if (/^[a-z]{2}$/i.test(part)) {
+                normalized.push(part.toUpperCase());
+            } else if (/^\d{3}$/.test(part)) {
+                normalized.push(part);
+            } else if (/^[a-z0-9]{4,8}$/i.test(part)) {
+                normalized.push(part[0].toUpperCase() + part.slice(1).toLowerCase());
+            }
+        });
+        return normalized.join('-');
+    }
+
+    function refreshSpeechVoices() {
+        speechVoices = speechEngine ? speechEngine.getVoices() : [];
+    }
+
+    function selectSpeechVoice(voices, locale) {
+        if (!locale) {
+            return null;
+        }
+
+        const target = locale.toLowerCase();
+        const base = target.split('-')[0];
+        return voices.find(voice => normalizeSpeechLocale(voice.lang).toLowerCase() === target)
+            || voices.find(voice => normalizeSpeechLocale(voice.lang).toLowerCase().split('-')[0] === base)
+            || null;
+    }
+
+    function resetSpeechButton(button) {
+        if (!button) {
+            return;
+        }
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = '🔊 Escuchar';
+    }
+
+    function stopSpeech() {
+        if (!speechEngine) {
+            return;
+        }
+        speechEngine.cancel();
+        resetSpeechButton(activeSpeechButton);
+        activeSpeechButton = null;
+    }
+
+    if (speechEngine) {
+        refreshSpeechVoices();
+        if (typeof speechEngine.addEventListener === 'function') {
+            speechEngine.addEventListener('voiceschanged', refreshSpeechVoices);
+        } else {
+            speechEngine.onvoiceschanged = refreshSpeechVoices;
+        }
+    }
+
+    const speakButtons = document.querySelectorAll('[data-speech-target]');
+    if (!speechSupported) {
+        speakButtons.forEach(function(button) { button.hidden = true; });
+    }
+
+    speakButtons.forEach(function(button) {
+        button.addEventListener('click', function() {
+            const target = document.getElementById(button.dataset.speechTarget);
+            if (!target || !speechSupported) {
+                return;
+            }
+
+            if (speechEngine.speaking || speechEngine.pending) {
+                stopSpeech();
+                return;
+            }
+
+            const text = target.textContent.trim();
+            if (!text) {
+                return;
+            }
+
+            refreshSpeechVoices();
+            const utterance = new window.SpeechSynthesisUtterance(text);
+            utterance.lang = speechLocale;
+            const selectedVoice = selectSpeechVoice(speechVoices, speechLocale);
+            if (selectedVoice) {
+                utterance.voice = selectedVoice;
+            }
+
+            const reset = function() {
+                if (activeSpeechButton === button) {
+                    resetSpeechButton(button);
+                    activeSpeechButton = null;
+                }
+            };
+            utterance.onend = reset;
+            utterance.onerror = reset;
+            activeSpeechButton = button;
+            button.setAttribute('aria-pressed', 'true');
+            button.textContent = '⏹ Parar';
+            speechEngine.speak(utterance);
+        });
+    });
+})();
+{{/js}}

@@ -3,7 +3,7 @@
    ========================================================================== */
 .teacher-dashboard {
     --teacher-ink: #173d47;
-    --teacher-muted: #6b858c;
+    --teacher-muted: #4f6f76;
     --teacher-line: #d6e6e9;
     --teacher-surface: #ffffff;
     --teacher-bg: #f5fbfb;
@@ -40,7 +40,7 @@
 .teacher-dashboard__eyebrow,
 .dashboard-panel__kicker {
     margin: 0 0 6px;
-    color: #5a929d;
+    color: #3e6f78;
     font-size: 0.73rem;
     font-weight: 800;
     letter-spacing: 0.12em;
@@ -54,6 +54,10 @@
 
 .teacher-dashboard__new,
 .teacher-dashboard__filter-button {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     border: 0;
     border-radius: 12px;
     background: #174f5c;
@@ -81,7 +85,7 @@
 }
 
 /* ==========================================================================
-3. BARRA DE FILTROS (Grupo y Estado)
+3. BARRA DE FILTROS (Curso y Estado)
    ========================================================================== */
 .teacher-dashboard__filters {
     display: flex;
@@ -106,7 +110,7 @@
 }
 
 .teacher-dashboard__filters select {
-    min-height: 40px;
+    min-height: 44px;
     border: 1px solid #c7dce0;
     border-radius: 9px;
     background: #fff;
@@ -115,7 +119,7 @@
 }
 
 .teacher-dashboard__filter-button {
-    min-height: 40px;
+    min-height: 44px;
     cursor: pointer;
 }
 
@@ -268,6 +272,7 @@
 .severity-dot--verde    { background: #5eb86c; }
 .severity-dot--amarillo { background: #f2be42; }
 .severity-dot--rojo     { background: #eb5e5e; }
+.severity-dot--navilens { background: #6b7fd7; }
 
 .alert-row__content {
     min-width: 0;
@@ -311,6 +316,24 @@
 .alert-row__action {
     flex: 0 0 auto;
     margin: 0;
+    align-self: center;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 10px;
+    border: 1px solid #c8dfe2;
+    border-radius: 999px;
+    color: #285c67;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-decoration: none;
+}
+
+.alert-row__action:hover,
+.alert-row__action:focus-visible {
+    background: #edf8f8;
+    color: #174f5c;
+    text-decoration: none;
 }
 
 .alert-row__action button {
@@ -445,7 +468,7 @@
 }
 
 /* ==========================================================================
-9. PANEL DE ESTADO POR GRUPO Y NOTA AL PIE
+9. PANEL DE ESTADO POR CURSO Y NOTA AL PIE
    ========================================================================== */
 .dashboard-panel--concentration {
     padding-bottom: 20px;
@@ -483,6 +506,86 @@
 
 .teacher-dashboard__footnote {
     margin: 14px 2px 0;
+}
+
+.incident-detail {
+    max-width: 880px;
+}
+
+.incident-detail__facts {
+    display: grid;
+    grid-template-columns: minmax(140px, 0.35fr) minmax(0, 1fr);
+    margin: 24px 0;
+    border: 1px solid var(--teacher-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.incident-detail__facts dt,
+.incident-detail__facts dd {
+    margin: 0;
+    padding: 12px 16px;
+    border-bottom: 1px solid #e3eef0;
+}
+
+.incident-detail__facts dt {
+    color: var(--teacher-muted);
+    font-weight: 700;
+}
+
+.incident-detail__facts dd:last-child,
+.incident-detail__facts dt:nth-last-of-type(1) {
+    border-bottom: 0;
+}
+
+.incident-detail__text {
+    margin: 10px 0 24px;
+    padding: 16px;
+    border-left: 4px solid #6b7fd7;
+    background: #f7fafb;
+    white-space: pre-wrap;
+}
+
+.incident-detail__actions,
+.incident-detail__assignment {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0 24px;
+}
+
+.incident-detail__assignment {
+    align-items: end;
+    padding: 16px;
+    border: 1px solid var(--teacher-line);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.incident-detail__assignment label,
+.incident-detail__assignment select {
+    min-height: 44px;
+}
+
+.incident-detail__assignment label {
+    display: block;
+    flex: 1 1 180px;
+    color: var(--teacher-muted);
+    font-weight: 700;
+}
+
+.incident-detail__assignment select {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    border: 1px solid #c7dce0;
+    border-radius: 9px;
+    background: #fff;
+    padding: 0 10px;
+}
+
+.incident-detail__actions form {
+    margin: 0;
 }
 
 /* ==========================================================================
@@ -794,6 +897,7 @@
     cursor: pointer;
     font-size: 15px;
     font-weight: 700;
+    min-height: 44px;
     padding: 8px 12px;
 }
 
@@ -1006,5 +1110,179 @@ body.faro-seguimiento-full .faro-stage {
 
     body.faro-seguimiento-full .faro-stage {
         padding-top: 124px !important;
+    }
+}
+
+/* ---------- Accessibility safeguards ---------- */
+
+.faro-sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.teacher-dashboard :focus-visible,
+.faro-wrap :focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px #173d47;
+}
+
+.faro-wrap h1[tabindex="-1"]:focus {
+    outline: 0;
+    box-shadow: none;
+}
+
+.faro-field-help {
+    display: block;
+    margin-top: 8px;
+    color: #4f6f76;
+    font-size: 0.9rem;
+}
+
+.faro-speak {
+    min-height: 44px;
+    margin: 0 auto 16px;
+    padding: 8px 16px;
+    border: 2px solid #cfe2e7;
+    border-radius: 12px;
+    background: #fff;
+    color: #173d47;
+    cursor: pointer;
+    font: 700 15px/1.2 "Atkinson Hyperlegible", sans-serif;
+}
+
+.faro-speak:hover {
+    border-color: #0e7c86;
+}
+
+.signal-table__grid {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+}
+
+.signal-table__head,
+.signal-table__row {
+    display: table-row;
+    min-width: 0;
+}
+
+.signal-table__head th,
+.signal-table__row th,
+.signal-table__row td {
+    padding: 9px 4px;
+    vertical-align: middle;
+}
+
+.signal-table__head th {
+    color: #476c73;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-align: center;
+}
+
+.signal-table__head th:first-child,
+.signal-table__row th {
+    width: 30%;
+    text-align: left;
+}
+
+.signal-table__row th,
+.signal-table__row td {
+    border-top: 1px solid #e3eef0;
+}
+
+.signal-table__row th {
+    overflow-wrap: anywhere;
+    color: var(--teacher-ink);
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: normal;
+}
+
+.signal-table__row td {
+    text-align: center;
+}
+
+.signal-table__row .signal-cell {
+    margin: 0 auto;
+}
+
+.signal-cell::after {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    color: #173d47;
+    font-size: 0.85rem;
+    font-weight: 900;
+}
+
+.signal-cell--verde::after {
+    content: '✓';
+}
+
+.signal-cell--amarillo::after {
+    content: '!';
+}
+
+.signal-cell--rojo::after {
+    content: '!';
+}
+
+.signal-cell--blanco::after {
+    content: '—';
+}
+
+.concentration-card__level {
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .teacher-dashboard *,
+    .faro-wrap * {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        transform: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .teacher-dashboard__new,
+    .teacher-dashboard__filter-button,
+    .faro-face,
+    .faro-opt,
+    .faro-lnk,
+    .faro-go {
+        border: 2px solid ButtonText;
+        forced-color-adjust: auto;
+    }
+
+    .teacher-dashboard :focus-visible,
+    .faro-wrap :focus-visible {
+        outline: 3px solid Highlight;
+        box-shadow: 0 0 0 6px Canvas;
+    }
+}
+
+@media (max-width: 560px) {
+    .signal-table__grid {
+        min-width: 0;
+    }
+
+    .signal-table__head th,
+    .signal-table__row th,
+    .signal-table__row td {
+        padding-right: 2px;
+        padding-left: 2px;
     }
 }

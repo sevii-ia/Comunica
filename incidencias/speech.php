@@ -1,58 +1,161 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/publiclib.php');
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    echo json_encode(['error' => 'Método no permitido.']);
+$speechratewindow = local_incidencias_public_env_int('COMUNICA_SPEECH_RATE_WINDOW', 60, 10, 3600);
+$speecherror = static function(int $status, string $message) use ($speechratewindow): void {
+    if ($status === 429) {
+        header('Retry-After: ' . $speechratewindow);
+    }
+    http_response_code($status);
+    echo json_encode(['error' => $message], JSON_UNESCAPED_UNICODE);
     exit;
+};
+
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    $speecherror(405, 'Metodo no permitido.');
 }
 
-if (empty($_FILES['audio']) || $_FILES['audio']['error'] !== UPLOAD_ERR_OK) {
-    http_response_code(400);
-    echo json_encode(['error' => 'No se recibió un audio válido.']);
-    exit;
+$speechserviceurl = local_incidencias_speech_service_url();
+if ($speechserviceurl === '') {
+    $speecherror(503, 'El dictado por voz no esta disponible.');
+}
+
+if (!local_incidencias_public_rate_limit(
+    'speech',
+    local_incidencias_public_env_int('COMUNICA_SPEECH_RATE_SOURCE', 3, 1, 100),
+    local_incidencias_public_env_int('COMUNICA_SPEECH_RATE_GLOBAL', 20, 1, 1000),
+    $speechratewindow
+)) {
+    $speecherror(429, 'Demasiadas solicitudes. Intentalo de nuevo mas tarde.');
+}
+
+$contentlength = $_SERVER['CONTENT_LENGTH'] ?? '';
+$maxrequestbytes = local_incidencias_public_env_int(
+    'COMUNICA_SPEECH_MAX_REQUEST_BYTES',
+    16 * 1024 * 1024,
+    1024 * 1024,
+    20 * 1024 * 1024
+);
+if (ctype_digit((string)$contentlength) && (int)$contentlength > $maxrequestbytes) {
+    $speecherror(413, 'La solicitud de audio es demasiado grande.');
+}
+
+if (
+    !empty($_FILES['audio']) &&
+    is_array($_FILES['audio']) &&
+    isset($_FILES['audio']['error']) &&
+    in_array($_FILES['audio']['error'], [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)
+) {
+    $speecherror(413, 'El audio es demasiado grande.');
+}
+
+if (
+    empty($_FILES['audio']) ||
+    !is_array($_FILES['audio']) ||
+    !isset($_FILES['audio']['error'], $_FILES['audio']['tmp_name'], $_FILES['audio']['size']) ||
+    $_FILES['audio']['error'] !== UPLOAD_ERR_OK ||
+    !is_uploaded_file($_FILES['audio']['tmp_name'])
+) {
+    $speecherror(400, 'No se recibio un audio valido.');
 }
 
 $audio = $_FILES['audio'];
+$minimumbytes = local_incidencias_public_env_int('COMUNICA_SPEECH_MIN_AUDIO_BYTES', 128, 1, 4096);
+if ($audio['size'] < $minimumbytes) {
+    $speecherror(400, 'El audio esta vacio o es demasiado corto.');
+}
 if ($audio['size'] > 15 * 1024 * 1024) {
-    http_response_code(413);
-    echo json_encode(['error' => 'El audio es demasiado grande.']);
-    exit;
+    $speecherror(413, 'El audio es demasiado grande.');
 }
 
-$curl = curl_init('http://speech:8000/transcribe');
+$allowedtypes = [
+    'audio/webm' => ['type' => 'audio/webm', 'extension' => 'webm'],
+    'video/webm' => ['type' => 'audio/webm', 'extension' => 'webm'],
+    'audio/ogg' => ['type' => 'audio/ogg', 'extension' => 'ogg'],
+    'application/ogg' => ['type' => 'audio/ogg', 'extension' => 'ogg'],
+    'audio/wav' => ['type' => 'audio/wav', 'extension' => 'wav'],
+    'audio/x-wav' => ['type' => 'audio/wav', 'extension' => 'wav'],
+    'audio/mpeg' => ['type' => 'audio/mpeg', 'extension' => 'mp3'],
+    'audio/mp4' => ['type' => 'audio/mp4', 'extension' => 'm4a'],
+    'video/mp4' => ['type' => 'audio/mp4', 'extension' => 'm4a'],
+    'audio/aac' => ['type' => 'audio/aac', 'extension' => 'aac'],
+    'audio/flac' => ['type' => 'audio/flac', 'extension' => 'flac'],
+];
+$detectedtype = (new finfo(FILEINFO_MIME_TYPE))->file($audio['tmp_name']);
+$audioinfo = $allowedtypes[$detectedtype] ?? null;
+if (!$audioinfo) {
+    $speecherror(415, 'El formato de audio no es compatible.');
+}
+
+$curl = curl_init($speechserviceurl . '/transcribe');
+if ($curl === false) {
+    $speecherror(503, 'No se pudo conectar con el servicio de transcripcion.');
+}
+
 curl_setopt_array($curl, [
     CURLOPT_POST => true,
     CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_CONNECTTIMEOUT => 10,
-    CURLOPT_TIMEOUT => 120,
+    CURLOPT_CONNECTTIMEOUT => local_incidencias_public_env_int(
+        'COMUNICA_SPEECH_CONNECT_TIMEOUT',
+        5,
+        1,
+        30
+    ),
+    CURLOPT_TIMEOUT => local_incidencias_public_env_int(
+        'COMUNICA_SPEECH_TIMEOUT',
+        60,
+        5,
+        120
+    ),
     CURLOPT_POSTFIELDS => [
         'audio' => new CURLFile(
             $audio['tmp_name'],
-            $audio['type'] ?: 'audio/webm',
-            $audio['name'] ?: 'grabacion.webm'
+            $audioinfo['type'],
+            'grabacion.' . $audioinfo['extension']
         ),
     ],
 ]);
 
 $response = curl_exec($curl);
-$curlerror = curl_error($curl);
 $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
 curl_close($curl);
 
 if ($response === false) {
-    http_response_code(502);
-    echo json_encode(['error' => 'No se pudo conectar con el servicio de transcripción.', 'detail' => $curlerror]);
-    exit;
+    $speecherror(503, 'No se pudo conectar con el servicio de transcripcion.');
 }
 
 if ($status < 200 || $status >= 300) {
-    http_response_code(502);
-    echo json_encode(['error' => 'No se pudo transcribir el audio.']);
-    exit;
+    $speecherror(502, 'No se pudo transcribir el audio.');
 }
 
-echo $response;
+$upstream = json_decode($response, true);
+$maxtextlength = local_incidencias_public_env_int(
+    'COMUNICA_SPEECH_MAX_TEXT_LENGTH',
+    5000,
+    1,
+    20000
+);
+if (
+    !is_array($upstream) ||
+    !isset($upstream['text']) ||
+    !is_string($upstream['text']) ||
+    core_text::strlen($upstream['text']) > $maxtextlength
+) {
+    $speecherror(502, 'No se pudo validar la respuesta de transcripcion.');
+}
+
+$language = isset($upstream['language']) && is_string($upstream['language'])
+    ? trim($upstream['language'])
+    : 'es';
+if ($language === '' || core_text::strlen($language) > 20) {
+    $language = 'es';
+}
+
+echo json_encode([
+    'text' => trim($upstream['text']),
+    'language' => $language,
+], JSON_UNESCAPED_UNICODE);

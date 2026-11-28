@@ -1,32 +1,32 @@
 {{! Plantilla principal del panel docente - local_incidencias }}
-<main class="teacher-dashboard">
+<main class="teacher-dashboard" aria-labelledby="teacher-dashboard-title">
 
     {{! CABECERA }}
     <div class="teacher-dashboard__topbar">
         <div>
             <p class="teacher-dashboard__eyebrow">Acompañamiento y seguimiento</p>
-            <h2>Seguimiento del alumnado</h2>
-            <p class="teacher-dashboard__subtitle">{{docentenombre}} · {{nombregrupo}}</p>
+            <h2 id="teacher-dashboard-title">Seguimiento del alumnado</h2>
+            <p class="teacher-dashboard__subtitle">{{docentenombre}} · {{nombrecurso}}</p>
         </div>
         <a class="teacher-dashboard__new" href="{{crearurl}}">
             <span aria-hidden="true">+</span> Nuevo seguimiento
         </a>
     </div>
 
-    {{! FILTROS DE BÚSQUEDA (Grupo y Color) }}
+    {{! FILTROS DE BÚSQUEDA (Curso y Color) }}
     <form class="teacher-dashboard__filters" method="get" action="{{formurl}}">
-        <label>
-            <span>Grupo</span>
-            <select name="grupo">
-                <option value="0">Todos los grupos</option>
-                {{#grupos}}
+        <label for="teacher-filter-course">
+            <span>Curso</span>
+            <select id="teacher-filter-course" name="cursoid">
+                <option value="0">Todos los cursos</option>
+                {{#cursos}}
                     <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
-                {{/grupos}}
+                {{/cursos}}
             </select>
         </label>
-        <label>
+        <label for="teacher-filter-color">
             <span>Nivel / Color</span>
-            <select name="color">
+            <select id="teacher-filter-color" name="color">
                 <option value="">Todos los colores</option>
                 {{#colores}}
                     <option value="{{valor}}" {{#selected}}selected{{/selected}}>{{etiqueta}}</option>
@@ -36,20 +36,20 @@
         <button class="teacher-dashboard__filter-button" type="submit">Aplicar filtros</button>
     </form>
 
-    {{! TARJETAS DE RESUMEN (KPIs: Días en rojo, amarillo, verde y total) }}
+    {{! TARJETAS DE RESUMEN (KPIs: incidencias rojas, amarillas, verdes y total) }}
     <section class="teacher-dashboard__summary" aria-label="Resumen de seguimiento">
         <article class="summary-card summary-card--rojo">
-            <span class="summary-card__label">Días en rojo</span>
+            <span class="summary-card__label">Incidencias en rojo</span>
             <strong>{{resumen.diasrojo}}</strong>
             <small>atención prioritaria</small>
         </article>
         <article class="summary-card summary-card--amarillo">
-            <span class="summary-card__label">Días en amarillo</span>
+            <span class="summary-card__label">Incidencias en amarillo</span>
             <strong>{{resumen.diasamarillo}}</strong>
             <small>en observación</small>
         </article>
         <article class="summary-card summary-card--verde">
-            <span class="summary-card__label">Días en verde</span>
+            <span class="summary-card__label">Incidencias en verde</span>
             <strong>{{resumen.diasverde}}</strong>
             <small>seguimiento normal</small>
         </article>
@@ -84,6 +84,7 @@
                 <div class="alert-list">
                     {{#avisos}}
                         <div class="alert-row">
+                            <a class="alert-row__action" href="{{gestionarurl}}">Ver / gestionar</a>
                             <span class="severity-dot severity-dot--{{clasegravedad}}" aria-hidden="true"></span>
                             <div class="alert-row__content">
                                 <div class="alert-row__title-line">
@@ -91,7 +92,7 @@
                                     <span class="status-pill status-pill--{{estado}}">{{estadolabel}}</span>
                                 </div>
                                 <p>{{descripcion}}</p>
-                                <small>{{grupo}} · {{fecha}} · {{gravedadlabel}}</small>
+                                <small>{{curso}} · {{fecha}} · {{gravedadlabel}}</small>
                             </div>
                         </div>
                     {{/avisos}}
@@ -104,7 +105,7 @@
             <div class="dashboard-panel__heading">
                 <div>
                     <p class="dashboard-panel__kicker">Evolución semanal</p>
-                    <h3>Estado del grupo <span>(últimas 6 semanas)</span></h3>
+                    <h3>Estado del curso <span>(últimas 6 semanas)</span></h3>
                 </div>
             </div>
 
@@ -115,44 +116,89 @@
             {{/tienealumnos}}
 
             {{#tienealumnos}}
-                <div class="signal-table" role="table" aria-label="Evolución semanal por alumno">
-                    <div class="signal-table__head" role="row">
-                        <span>Alumno</span>
+                <div class="signal-table">
+                    <table class="signal-table__grid">
+                        <caption class="faro-sr-only">Evolución semanal por alumno</caption>
+                        <thead>
+                            <tr class="signal-table__head">
+                                <th scope="col">Alumno</th>
                         {{#semanalabels}}
-                            <span title="Semana desde {{fecha}}">{{label}}</span>
+                                <th scope="col" title="Semana desde {{fecha}}">{{label}}</th>
                         {{/semanalabels}}
-                    </div>
+                            </tr>
+                        </thead>
+                        <tbody>
                     {{#alumnos}}
-                        <div class="signal-table__row" role="row">
-                            <strong>{{nombre}}</strong>
+                        <tr class="signal-table__row">
+                            <th scope="row">{{nombre}}</th>
                             {{#semanas}}
-                                <span class="signal-cell signal-cell--{{clase}}" title="{{titulo}}"></span>
+                                <td><span class="signal-cell signal-cell--{{clase}}" role="img" title="{{titulo}}" aria-label="{{titulo}}"></span></td>
                             {{/semanas}}
-                        </div>
+                        </tr>
                     {{/alumnos}}
+                        </tbody>
+                    </table>
                 </div>
                 <div class="signal-legend">
-                    <span><i class="signal-cell--verde"></i> Verde · Seguimiento normal</span>
-                    <span><i class="signal-cell--amarillo"></i> Amarillo · Observación</span>
-                    <span><i class="signal-cell--rojo"></i> Rojo · Prioritario</span>
+                    <span><i class="signal-cell--verde" aria-hidden="true"></i> Verde · Seguimiento normal</span>
+                    <span><i class="signal-cell--amarillo" aria-hidden="true"></i> Amarillo · Observación</span>
+                    <span><i class="signal-cell--rojo" aria-hidden="true"></i> Rojo · Prioritario</span>
                 </div>
             {{/tienealumnos}}
         </article>
     </section>
 
-    {{! RESUMEN POR GRUPO }}
+    {{! AVISOS ANÓNIMOS NAVILENS, SEPARADOS DE LOS INCIDENTES ASOCIADOS A ALUMNOS }}
+    <section class="dashboard-panel dashboard-panel--navilens" aria-labelledby="navilens-title">
+        <div class="dashboard-panel__heading">
+            <div>
+                <p class="dashboard-panel__kicker">Reportes anónimos</p>
+                <h3 id="navilens-title">Avisos NaviLens</h3>
+            </div>
+            <span class="dashboard-panel__count" title="Avisos abiertos o en seguimiento">{{avisosnavilensabiertos}}</span>
+        </div>
+        <p class="dashboard-panel__note">Abiertos o en seguimiento: {{avisosnavilensabiertos}} · Total visible: {{totalavisosnavilens}}.</p>
+
+        {{^tieneavisosnavilens}}
+            <div class="dashboard-empty dashboard-empty--compact">
+                <p>No hay avisos NaviLens visibles para este alcance.</p>
+            </div>
+        {{/tieneavisosnavilens}}
+
+        {{#tieneavisosnavilens}}
+            <div class="alert-list">
+                {{#avisosnavilens}}
+                    <div class="alert-row">
+                        <span class="severity-dot severity-dot--navilens" aria-hidden="true"></span>
+                        <div class="alert-row__content">
+                            <div class="alert-row__title-line">
+                                <strong>{{ubicacion}}</strong>
+                                <span class="status-pill status-pill--{{estado}}">{{estadolabel}}</span>
+                            </div>
+                            <p>{{causa}} · {{motivo}}</p>
+                            {{#tienetexto}}<p>{{texto}}</p>{{/tienetexto}}
+                            <small>{{scope}} · {{fecha}}</small>
+                        </div>
+                        <a class="alert-row__action" href="{{gestionarurl}}">Ver / gestionar</a>
+                    </div>
+                {{/avisosnavilens}}
+            </div>
+        {{/tieneavisosnavilens}}
+    </section>
+
+    {{! RESUMEN POR CURSO }}
     <section class="dashboard-panel dashboard-panel--concentration">
         <div class="dashboard-panel__heading">
             <div>
                 <p class="dashboard-panel__kicker">Visión general</p>
-                <h3>Estado por grupo</h3>
+                <h3>Estado por curso</h3>
             </div>
             <span class="dashboard-panel__muted">Nivel máximo activo según los filtros</span>
         </div>
 
         {{^tieneconcentracion}}
             <div class="dashboard-empty dashboard-empty--compact">
-                <p>No hay datos de grupos todavía.</p>
+                <p>No hay datos de cursos todavía.</p>
             </div>
         {{/tieneconcentracion}}
 
@@ -162,6 +208,7 @@
                     <div class="concentration-card concentration-card--{{clase}}">
                         <strong>{{nombre}}</strong>
                         <span>{{totaltexto}}</span>
+                        <span class="concentration-card__level">Nivel: {{nivel}}</span>
                     </div>
                 {{/concentracion}}
             </div>

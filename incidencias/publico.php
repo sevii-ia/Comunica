@@ -1,5 +1,32 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/publiclib.php');
+
+$publicpost = $_SERVER['REQUEST_METHOD'] === 'POST';
+$publicerrorstatus = 200;
+$publicratelimited = false;
+$publicrequesttoolarge = false;
+$publicratewindow = local_incidencias_public_env_int('COMUNICA_NAVI_RATE_WINDOW', 60, 10, 3600);
+if ($publicpost) {
+    $publicratelimited = !local_incidencias_public_rate_limit(
+        'navilens',
+        local_incidencias_public_env_int('COMUNICA_NAVI_RATE_SOURCE', 5, 1, 100),
+        local_incidencias_public_env_int('COMUNICA_NAVI_RATE_GLOBAL', 120, 1, 10000),
+        $publicratewindow
+    );
+    $contentlength = $_SERVER['CONTENT_LENGTH'] ?? '';
+    $maxrequestbytes = local_incidencias_public_env_int(
+        'COMUNICA_NAVI_MAX_REQUEST_BYTES',
+        64 * 1024,
+        8 * 1024,
+        256 * 1024
+    );
+    $publicrequesttoolarge = ctype_digit((string)$contentlength)
+        && (int)$contentlength > $maxrequestbytes;
+    if ($publicratelimited || $publicrequesttoolarge) {
+        $publicerrorstatus = $publicratelimited ? 429 : 413;
+    }
+}
 
 $context = context_system::instance();
 $PAGE->set_context($context);
@@ -9,12 +36,37 @@ $PAGE->set_title('Reportar Incidencia');
 $PAGE->set_heading('Buzón de Incidencias');
 $PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112728]));
 
-$codigo      = trim(optional_param('codigo', '', PARAM_ALPHANUMEXT));
-$perspectiva = optional_param('perspectiva', '', PARAM_ALPHA);
-$ocurrido    = optional_param('ocurrido', '', PARAM_ALPHANUMEXT);
+$codigo      = trim(optional_param('codigo', '', PARAM_RAW_TRIMMED));
+$perspectiva = optional_param('perspectiva', '', PARAM_RAW_TRIMMED);
+$ocurrido    = optional_param('ocurrido', '', PARAM_RAW_TRIMMED);
 $confirmar   = optional_param('confirmar', 0, PARAM_BOOL);
 $enviado  = false;
 $error    = '';
+
+if ($publicratelimited) {
+    $error = 'Demasiadas solicitudes. Inténtalo de nuevo más tarde.';
+} else if ($publicrequesttoolarge) {
+    $error = 'La solicitud es demasiado grande.';
+}
+
+// This is syntactic validation only; no NaviLens registry/authenticity check exists here.
+if ($codigo !== '' && !preg_match('/\A[A-Za-z0-9][A-Za-z0-9._-]{0,99}\z/D', $codigo)) {
+    $error = 'El codigo Navilens no tiene un formato valido.';
+    if ($publicerrorstatus === 200) {
+        $publicerrorstatus = 400;
+    }
+}
+
+if (core_text::strlen($codigo) > 100) {
+    if ($publicerrorstatus === 200) {
+        $publicerrorstatus = 400;
+    }
+    $error = 'El código Navilens no puede superar los 100 caracteres.';
+}
+
+if ($publicpost && $error !== '' && $publicerrorstatus === 200) {
+    $publicerrorstatus = 400;
+}
 
 $ubicacionesdemo = [
     'demo-aula-1' => 'Aula 1 (demostración)',
@@ -23,10 +75,17 @@ $ubicacionesdemo = [
 ];
 
 if ($codigo === '') {
+    if ($publicerrorstatus === 200) {
+        $publicerrorstatus = 400;
+    }
     $error = 'No se ha especificado un código Navilens válido (ej. ?codigo=demo-aula-1).';
 }
 
 $ubicacionlabel = $ubicacionesdemo[$codigo] ?? ('Código Navilens: ' . $codigo);
+
+if ($publicpost && $error !== '' && $publicerrorstatus === 200) {
+    $publicerrorstatus = 400;
+}
 
 $perspectivasvalidas = ['afectado', 'testigo'];
 $eventos = [
@@ -69,6 +128,7 @@ if ($codigo !== '') {
     $baseparams['codigo'] = $codigo;
 }
 $urlbase = new moodle_url('/local/incidencias/publico.php', $baseparams);
+$speechenabled = local_incidencias_speech_service_url() !== '';
 
 $urlconparams = static function(array $params) use ($baseparams): string {
     return (new moodle_url(
@@ -78,16 +138,28 @@ $urlconparams = static function(array $params) use ($baseparams): string {
 };
 
 // 2. Procesar envío del formulario (POST)
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '') {
-    $perspectiva = required_param('perspectiva', PARAM_ALPHA);
-    $ocurrido    = required_param('ocurrido', PARAM_ALPHANUMEXT);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '' && $error === '') {
+    $perspectiva = optional_param('perspectiva', '', PARAM_RAW_TRIMMED);
+    $ocurrido    = optional_param('ocurrido', '', PARAM_RAW_TRIMMED);
     $texto = trim(optional_param('descripcion', '', PARAM_TEXT));
 
-    if (!in_array($perspectiva, $perspectivasvalidas, true)) {
-        $perspectiva = 'afectado';
+    $maxtextlength = local_incidencias_public_env_int(
+        'COMUNICA_NAVI_MAX_TEXT_LENGTH',
+        2000,
+        1,
+        10000
+    );
+    if (core_text::strlen($texto) > $maxtextlength) {
+        $error = 'La descripcion es demasiado larga.';
+        $publicerrorstatus = 413;
     }
 
-    $eventospost = $eventos[$perspectiva];
+    if (!in_array($perspectiva, $perspectivasvalidas, true)) {
+        $error = 'La perspectiva seleccionada no es valida.';
+        $publicerrorstatus = 400;
+    }
+
+    $eventospost = $eventos[$perspectiva] ?? [];
     $eventopost = null;
     foreach ($eventospost as $evento) {
         if ($evento['id'] === $ocurrido) {
@@ -100,22 +172,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '') {
         $error = 'La opción seleccionada no es válida.';
     }
 
-    if ($eventopost && ($ocurrido !== 'otra' || $confirmar)) {
+    if (!$eventopost) {
+        $publicerrorstatus = 400;
+    }
+
+    if ($eventopost && ($ocurrido !== 'otra' || $confirmar) && $error === '') {
+        if (local_incidencias_public_is_replay('navilens', [
+            'codigo' => $codigo,
+            'perspectiva' => $perspectiva,
+            'ocurrido' => $ocurrido,
+            'texto' => $texto,
+        ])) {
+            $error = 'Esta solicitud ya fue recibida recientemente.';
+            $publicerrorstatus = 409;
+        }
+    }
+
+    if ($eventopost && ($ocurrido !== 'otra' || $confirmar) && $error === '') {
         $record = new stdClass();
         $record->ubicacion   = $codigo;
         $record->motivo      = $perspectiva === 'afectado' ? 'Afectado' : 'Testigo';
         $record->causa       = $eventopost['label'];
         $record->texto       = $texto !== '' ? $texto : null;
         $record->timecreated = time();
+        $record->estado      = 'abierta';
 
         $DB->insert_record('local_incidencias_navilens', $record);
         $enviado = true;
     }
 }
 
+if ($publicerrorstatus !== 200) {
+    if ($publicerrorstatus === 429) {
+        header('Retry-After: ' . $publicratewindow);
+    }
+    http_response_code($publicerrorstatus);
+}
+
 // 3. Preparar contexto para la plantilla Mustache
 $templatecontext = [
     'urlbase'       => $urlbase->out(false),
+    'speechenabled' => $speechenabled,
     'speechurl'     => (new moodle_url('/local/incidencias/speech.php'))->out(false),
     'error'         => $error,
     'ubicacionlabel' => $ubicacionlabel,

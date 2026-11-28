@@ -716,3 +716,110 @@
         height: 68px;
     }
 }
+
+/* ---------- Accessibility safeguards ---------- */
+
+.faro-sr-only {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+}
+
+.faro-page h1,
+.faro-message h1 {
+    margin: 0;
+    color: var(--faro-ink);
+    font-family: "Fredoka", "Trebuchet MS", sans-serif;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.faro-header h1 {
+    max-width: 22ch;
+    margin: 0 auto 6px;
+    font-size: clamp(28px, 4vw, 38px);
+}
+
+.faro-message h1 {
+    font-size: 28px;
+}
+
+.faro-page :focus-visible,
+.faro-wrap :focus-visible,
+.faro-page textarea:focus,
+.faro-wrap textarea:focus {
+    outline: 3px solid #fff !important;
+    outline-offset: 3px;
+    box-shadow: 0 0 0 6px var(--faro-ink) !important;
+}
+
+.faro-page h1[tabindex="-1"]:focus,
+.faro-wrap h1[tabindex="-1"]:focus {
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+.faro-field-help,
+.faro-voice-status {
+    display: block;
+    margin-top: 8px;
+    color: var(--faro-muted);
+    font-size: 0.9rem;
+}
+
+.faro-voice-status {
+    min-height: 1.35em;
+}
+
+.faro-speak {
+    min-height: 44px;
+    margin: 0 auto 16px;
+    padding: 8px 16px;
+    border: 2px solid var(--faro-line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--faro-ink);
+    cursor: pointer;
+    font: 700 15px/1.2 "Atkinson Hyperlegible", sans-serif;
+}
+
+.faro-speak:hover {
+    border-color: var(--faro-teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .faro-page *,
+    .faro-wrap * {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.001ms !important;
+        transform: none !important;
+    }
+}
+
+@media (forced-colors: active) {
+    .faro-option,
+    .faro-event-option,
+    .faro-face,
+    .faro-opt,
+    .faro-back,
+    .faro-voice-button,
+    .faro-button,
+    .faro-submit {
+        border: 2px solid ButtonText;
+        forced-color-adjust: auto;
+    }
+
+    .faro-page :focus-visible,
+    .faro-wrap :focus-visible {
+        outline: 3px solid Highlight !important;
+        box-shadow: 0 0 0 6px Canvas !important;
+    }
+}

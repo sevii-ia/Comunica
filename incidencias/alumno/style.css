@@ -96,7 +96,7 @@ body.faro-alumno-full .faro-wrap--alumno .faro-lti {
 }
 
 /* Barra mínima: sin fondo ni borde, flotando arriba. Solo queda "← Mis registros"
-   (y el selector de grupo si el alumno tiene varios). */
+   (y el selector de curso si el alumno tiene varios). */
 body.faro-alumno-full .faro-bar--minimal {
     position: absolute !important;
     top: 0;

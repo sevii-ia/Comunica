@@ -5,22 +5,22 @@
      id="faro-alumno-app"
      data-action-url="{{actionurl}}"
      data-sesskey="{{sesskey}}"
-     data-cursoid="{{cursoid}}"
-     data-grupoid="{{grupoid}}">
+     data-cursoid="{{cursoid}}">
 
     <div class="faro-lti">
         <div class="faro-bar faro-bar--minimal">
-            {{#tienegrupos}}
-                <select id="faro-grupo-select" class="custom-select custom-select-sm" style="max-width:260px;">
-                    {{#grupos}}
-                        <option value="{{groupid}}" data-courseid="{{courseid}}">{{label}}</option>
-                    {{/grupos}}
+            {{#tienecursos}}
+                <label class="faro-sr-only" for="faro-course-select">Curso</label>
+                <select id="faro-course-select" class="custom-select custom-select-sm" style="max-width:260px;">
+                    {{#cursos}}
+                        <option value="{{courseid}}">{{label}}</option>
+                    {{/cursos}}
                 </select>
-            {{/tienegrupos}}
+            {{/tienecursos}}
             <a href="{{volverurl}}" class="btn btn-outline-secondary btn-sm ml-auto">← Mis registros</a>
         </div>
 
-        <div class="faro-stage" id="faro-alumno-stage"></div>
+        <div class="faro-stage" id="faro-alumno-stage" role="region" aria-labelledby="faro-alumno-title"></div>
     </div>
 </div>
 
@@ -28,30 +28,28 @@
 (function() {
     const app = document.getElementById("faro-alumno-app");
     const stage = document.getElementById("faro-alumno-stage");
-    const grupoSelect = document.getElementById("faro-grupo-select");
+    const courseSelect = document.getElementById("faro-course-select");
     if (!app || !stage) return;
 
     const cfg = {
         actionUrl: app.dataset.actionUrl,
         sesskey:   app.dataset.sesskey,
-        cursoid:   app.dataset.cursoid,
-        grupoid:   app.dataset.grupoid
+        cursoid:   app.dataset.cursoid
     };
 
-    if (grupoSelect) {
-        grupoSelect.addEventListener("change", () => {
-            const opt = grupoSelect.options[grupoSelect.selectedIndex];
-            cfg.grupoid = grupoSelect.value;
-            cfg.cursoid = opt ? opt.dataset.courseid : cfg.cursoid;
+    if (courseSelect) {
+        courseSelect.value = cfg.cursoid;
+        courseSelect.addEventListener("change", () => {
+            cfg.cursoid = courseSelect.value;
         });
     }
 
-    const face = (m, c, s = 105) => `<svg viewBox="0 0 110 110" width="${s}"><circle cx="55" cy="55" r="48" fill="${c}"/><circle cx="39" cy="46" r="6" fill="#0b3b45"/><circle cx="71" cy="46" r="6" fill="#0b3b45"/><path d="${m}" stroke="#0b3b45" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+    const face = (m, c, s = 105) => `<svg viewBox="0 0 110 110" width="${s}" aria-hidden="true" focusable="false"><circle cx="55" cy="55" r="48" fill="${c}"/><circle cx="39" cy="46" r="6" fill="#0b3b45"/><circle cx="71" cy="46" r="6" fill="#0b3b45"/><path d="${m}" stroke="#0b3b45" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
     const G = face("M33 66 Q55 88 77 66", "#8fd6a8");
     const Y = face("M36 72 L74 72", "#ffe08a");
     const R = face("M33 80 Q55 60 77 80", "#f7a29a");
 
-    const P = b => `<svg viewBox="0 0 80 64"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/>${b}</svg>`;
+    const P = b => `<svg viewBox="0 0 80 64" aria-hidden="true" focusable="false"><rect x="2" y="2" width="76" height="60" rx="14" fill="#eef6f8"/>${b}</svg>`;
     const kid = (x, c) => `<circle cx="${x}" cy="24" r="7" fill="${c}"/><rect x="${x-8}" y="33" width="16" height="20" rx="7" fill="${c}"/>`;
 
     const I = {
@@ -145,7 +143,8 @@
     function stepView() {
         if (!S.color) {
             return `
-                <p class="faro-q">¿Cómo te encuentras hoy?</p>
+                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">¿Cómo te encuentras hoy?</h1>
+                <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 Escuchar</button>
                 <p class="faro-hint">Toca una cara.</p>
                 <div class="faro-faces">
                     <button type="button" class="faro-face" data-c="verde" data-g="leve">${G}Bien</button>
@@ -156,7 +155,9 @@
 
         if (S.color === "rojo" && !S.flow) {
             return `
-                <div class="faro-calm"><b>Gracias por decírnoslo.</b>Estamos contigo. Elige qué necesitas.</div>
+                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">Gracias por decírnoslo.</h1>
+                <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 Escuchar</button>
+                <p class="faro-hint">Estamos contigo. Elige qué necesitas.</p>
                 <div class="faro-opts" style="grid-template-columns:minmax(0,1fr);max-width:520px">
                     <button type="button" class="faro-opt big" data-f="rojo_adulto">${I.tutora}Quiero hablar con un adulto hoy</button>
                     <button type="button" class="faro-opt big" data-f="tranquilo">${I.tranquilo}Necesito un sitio tranquilo</button>
@@ -170,7 +171,8 @@
         const st = f[S.step];
         return `
             ${dots(S.step, f.length)}
-            <p class="faro-q">${esc(st.q)}</p>
+            <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">${esc(st.q)}</h1>
+            <button type="button" class="faro-speak" data-speech-target="faro-alumno-title" aria-pressed="false">🔊 Escuchar</button>
             <p class="faro-hint">${esc(st.hint || "Toca un dibujo.")}</p>
             <div class="faro-opts">
                 ${st.opts.map(([ic, l]) => `<button type="button" class="faro-opt" data-k="${st.key}" data-v="${ic}" data-l="${esc(l)}">${I[ic]}${esc(l)}</button>`).join('')}
@@ -206,21 +208,21 @@
         return `
             <div class="faro-summary-box" style="text-align:center;">
                 ${iconoFinal}
-                <p style="font:600 26px Fredoka,sans-serif;margin:10px 0 6px">${titulo}</p>
+                <h1 id="faro-alumno-title" class="faro-q" tabindex="-1">${titulo}</h1>
                 <p style="font-size:18px;margin:0 0 6px">${mensaje}</p>
                 ${nota ? `<p style="font-size:14px;color:#4f6f76;margin:0 0 16px">${nota}</p>` : '<div style="margin-bottom:16px"></div>'}
 
                 <form method="post" action="${esc(cfg.actionUrl)}" style="text-align:left;">
                     <input type="hidden" name="sesskey" value="${esc(cfg.sesskey)}">
                     <input type="hidden" name="cursoid" value="${esc(cfg.cursoid)}">
-                    <input type="hidden" name="grupoid" value="${esc(cfg.grupoid)}">
                     <input type="hidden" name="gravedad" value="${esc(S.gravedad)}">
                     <input type="hidden" name="historia" value="${esc(historia)}">
 
                     <label for="faro-comentario" style="font-size:13px;font-weight:700;color:#4f6f76;display:block;">
                         ¿Quieres añadir algo más con tus palabras? (opcional)
                     </label>
-                    <textarea id="faro-comentario" class="faro-textarea" name="comentario" rows="2" placeholder="Escribe aquí solo si te apetece..."></textarea>
+                    <textarea id="faro-comentario" class="faro-textarea" name="comentario" rows="2" placeholder="Escribe aquí solo si te apetece..." aria-describedby="faro-comentario-ayuda"></textarea>
+                    <small id="faro-comentario-ayuda" class="faro-field-help">Este comentario es opcional.</small>
 
                     <div class="faro-foot" style="justify-content:space-between;margin-top:18px">
                         <button type="button" class="faro-lnk" data-a="back">← Cambiar respuestas</button>
@@ -230,19 +232,149 @@
             </div>`;
     }
 
-    function render() {
+    const speechSupported = 'speechSynthesis' in window
+        && typeof window.SpeechSynthesisUtterance !== 'undefined';
+    const speechEngine = speechSupported ? window.speechSynthesis : null;
+    const speechLocale = normalizeSpeechLocale(
+        document.documentElement.getAttribute('lang')
+            || document.documentElement.lang
+            || (navigator.language || '')
+    );
+    let speechVoices = [];
+    let activeSpeechButton = null;
+
+    function normalizeSpeechLocale(value) {
+        const parts = String(value || '').trim().replace(/_/g, '-').split('-').filter(Boolean);
+        if (!parts.length || !/^[a-z]{2,3}$/i.test(parts[0])) {
+            return '';
+        }
+
+        const normalized = [parts[0].toLowerCase()];
+        parts.slice(1).forEach(part => {
+            if (/^[a-z]{2}$/i.test(part)) {
+                normalized.push(part.toUpperCase());
+            } else if (/^\d{3}$/.test(part)) {
+                normalized.push(part);
+            } else if (/^[a-z0-9]{4,8}$/i.test(part)) {
+                normalized.push(part[0].toUpperCase() + part.slice(1).toLowerCase());
+            }
+        });
+        return normalized.join('-');
+    }
+
+    function refreshSpeechVoices() {
+        speechVoices = speechEngine ? speechEngine.getVoices() : [];
+    }
+
+    function selectSpeechVoice(voices, locale) {
+        if (!locale) {
+            return null;
+        }
+
+        const target = locale.toLowerCase();
+        const base = target.split('-')[0];
+        return voices.find(voice => normalizeSpeechLocale(voice.lang).toLowerCase() === target)
+            || voices.find(voice => normalizeSpeechLocale(voice.lang).toLowerCase().split('-')[0] === base)
+            || null;
+    }
+
+    function resetSpeechButton(button) {
+        if (!button) {
+            return;
+        }
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = '🔊 Escuchar';
+    }
+
+    function stopSpeech() {
+        if (!speechEngine) {
+            return;
+        }
+        speechEngine.cancel();
+        resetSpeechButton(activeSpeechButton);
+        activeSpeechButton = null;
+    }
+
+    if (speechEngine) {
+        refreshSpeechVoices();
+        if (typeof speechEngine.addEventListener === 'function') {
+            speechEngine.addEventListener('voiceschanged', refreshSpeechVoices);
+        } else {
+            speechEngine.onvoiceschanged = refreshSpeechVoices;
+        }
+    }
+
+    function prepareSpeech() {
+        const button = stage.querySelector('[data-speech-target]');
+        if (button && !speechSupported) {
+            button.hidden = true;
+        }
+    }
+
+    function speakTarget(button) {
+        const target = document.getElementById(button.dataset.speechTarget);
+        if (!target || !speechSupported) {
+            return;
+        }
+
+        if (speechEngine.speaking || speechEngine.pending) {
+            stopSpeech();
+            return;
+        }
+
+        const text = target.textContent.trim();
+        if (!text) {
+            return;
+        }
+
+        refreshSpeechVoices();
+        const utterance = new window.SpeechSynthesisUtterance(text);
+        utterance.lang = speechLocale;
+        const selectedVoice = selectSpeechVoice(speechVoices, speechLocale);
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+        }
+
+        const reset = function() {
+            if (activeSpeechButton === button) {
+                resetSpeechButton(button);
+                activeSpeechButton = null;
+            }
+        };
+        utterance.onend = reset;
+        utterance.onerror = reset;
+        activeSpeechButton = button;
+        button.setAttribute('aria-pressed', 'true');
+        button.textContent = '⏹ Parar';
+        speechEngine.speak(utterance);
+    }
+
+    function render(moveFocus) {
+        stopSpeech();
         stage.innerHTML = S.end ? endView() : stepView();
+        prepareSpeech();
+        if (moveFocus) {
+            const title = document.getElementById('faro-alumno-title');
+            if (title) {
+                title.focus({ preventScroll: true });
+            }
+        }
     }
 
     stage.addEventListener("click", e => {
-        const t = e.target.closest("[data-c],[data-f],[data-k],[data-a]");
+        const t = e.target.closest("[data-c],[data-f],[data-k],[data-a],[data-speech-target]");
         if (!t) return;
+
+        if (t.dataset.speechTarget) {
+            speakTarget(t);
+            return;
+        }
 
         if (t.dataset.c) {
             S.color = t.dataset.c;
             S.gravedad = t.dataset.g;
             if (S.color !== "rojo") S.flow = S.color;
-            render();
+            render(true);
             return;
         }
         if (t.dataset.f) {
@@ -252,7 +384,7 @@
             } else {
                 S.flow = f;
             }
-            render();
+            render(true);
             return;
         }
         if (t.dataset.k) {
@@ -264,7 +396,7 @@
             } else {
                 S.end = "fin";
             }
-            render();
+            render(true);
             return;
         }
         if (t.dataset.a === "back") {
@@ -281,10 +413,10 @@
                 S.labels = {};
                 S.values = {};
             }
-            render();
+            render(true);
         }
     });
 
-    render();
+    render(false);
 })();
 {{/js}}

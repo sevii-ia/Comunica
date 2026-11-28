@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="UTF-8" ?>
-<XMLDB PATH="local/incidencias/db" VERSION="20261127" COMMENT="XMLDB file for local_incidencias"
+<XMLDB PATH="local/incidencias/db" VERSION="20261128" COMMENT="XMLDB file for local_incidencias"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
     xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
 >
   <TABLES>
-    <TABLE NAME="local_incidencias" COMMENT="Registro de incidencias por curso y grupo">
+    <TABLE NAME="local_incidencias" COMMENT="Registro de incidencias por curso">
       <FIELDS>
         <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
         <FIELD NAME="cursoid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
-        <FIELD NAME="grupoid" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="incidencias" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="gravedad" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="leve" SEQUENCE="false"/>
         <FIELD NAME="estado" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="abierta" SEQUENCE="false"/>
@@ -16,17 +15,22 @@
         <FIELD NAME="profesorcreaincidencia" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="alumnoasociado" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timeresolved" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="modifiedby" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="resolvedby" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
         <KEY NAME="fk_cursoid" TYPE="foreign" FIELDS="cursoid" REFTABLE="course" REFFIELDS="id"/>
-        <KEY NAME="fk_grupoid" TYPE="foreign" FIELDS="grupoid" REFTABLE="groups" REFFIELDS="id"/>
         <KEY NAME="fk_alumnocreaincidencia" TYPE="foreign" FIELDS="alumnocreaincidencia" REFTABLE="user" REFFIELDS="id"/>
         <KEY NAME="fk_profesorcreaincidencia" TYPE="foreign" FIELDS="profesorcreaincidencia" REFTABLE="user" REFFIELDS="id"/>
         <KEY NAME="fk_alumnoasociado" TYPE="foreign" FIELDS="alumnoasociado" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="fk_modifiedby" TYPE="foreign" FIELDS="modifiedby" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="fk_resolvedby" TYPE="foreign" FIELDS="resolvedby" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
       <INDEXES>
-        <INDEX NAME="curso_grupo_idx" UNIQUE="false" FIELDS="cursoid, grupoid"/>
+        <INDEX NAME="curso_idx" UNIQUE="false" FIELDS="cursoid"/>
         <INDEX NAME="estado_gravedad_idx" UNIQUE="false" FIELDS="estado, gravedad"/>
         <INDEX NAME="alumnoasociado_idx" UNIQUE="false" FIELDS="alumnoasociado"/>
       </INDEXES>
@@ -40,10 +44,21 @@
         <FIELD NAME="causa" TYPE="char" LENGTH="100" NOTNULL="true" SEQUENCE="false"/>
         <FIELD NAME="texto" TYPE="text" NOTNULL="false" SEQUENCE="false"/>
         <FIELD NAME="timecreated" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="0" SEQUENCE="false"/>
+        <FIELD NAME="estado" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="abierta" SEQUENCE="false"/>
+        <FIELD NAME="cursoid" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timemodified" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="timeresolved" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
+        <FIELD NAME="managedby" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false"/>
       </FIELDS>
       <KEYS>
         <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="fk_cursoid" TYPE="foreign" FIELDS="cursoid" REFTABLE="course" REFFIELDS="id"/>
+        <KEY NAME="fk_managedby" TYPE="foreign" FIELDS="managedby" REFTABLE="user" REFFIELDS="id"/>
       </KEYS>
+      <INDEXES>
+        <INDEX NAME="estado_idx" UNIQUE="false" FIELDS="estado"/>
+        <INDEX NAME="curso_idx" UNIQUE="false" FIELDS="cursoid"/>
+      </INDEXES>
     </TABLE>
   </TABLES>
 </XMLDB>
