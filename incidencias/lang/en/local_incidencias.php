@@ -65,8 +65,6 @@ $string['change_student'] = 'Change student';
 $string['select'] = 'Select';
 $string['save'] = 'Save';
 $string['send_now'] = 'Send now';
-$string['listen'] = 'Listen';
-$string['stop'] = 'Stop';
 $string['back'] = 'Back';
 $string['change_answers'] = 'Change answers';
 $string['finish'] = 'Finish';
@@ -287,8 +285,6 @@ $string['speech_error_connection'] = 'The transcription service could not be rea
 $string['speech_error_transcription'] = 'The audio could not be transcribed.';
 $string['speech_error_response'] = 'The transcription response could not be validated.';
 
-$string['action_listen'] = 'Listen';
-$string['action_stop'] = 'Stop';
 $string['action_back'] = 'Back';
 $string['action_change_answers'] = 'Change answers';
 $string['action_change_student'] = 'Change student';

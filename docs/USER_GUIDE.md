@@ -33,13 +33,12 @@ opciones iniciales del flujo. Solo aparece para usuarios autenticados que son
 actores estudiante válidos según `local_incidencias`; el bloque no crea
 incidencias por sí mismo.
 
-### Escuchar contenido
+### Accesibilidad
 
-El botón `Escuchar` inicia Text-to-Speech para el bloque de contenido asociado.
-No se inicia automáticamente. El botón puede detener una lectura en curso.
-La locale se resuelve desde el contenido Comunica+ y después desde el idioma
-de Moodle/navegador; por eso una página Moodle en inglés no debe cambiar por sí
-sola el idioma de un bloque español.
+Las vistas usan headings, labels, botones nativos, foco visible y mensajes de
+estado accesibles. VoiceOver, TalkBack y NVDA pueden leer el contenido mediante
+las funciones del sistema. Comunica+ no añade botones propios `Escuchar` o
+`Parar` ni inicia lectura automáticamente.
 
 ## Profesor
 
@@ -138,26 +137,11 @@ Si la API no está disponible, el botón no se muestra y el textarea manual
 continúa funcionando. La implementación activa no sube un archivo de audio al
 plugin.
 
-## Text-to-Speech
+## Lectores de pantalla y dictado
 
-Los botones `Escuchar` están disponibles en los flujos que contienen lectura
-guiada. Se comportan así:
-
-- una activación inicia o detiene la lectura;
-- una lectura nueva cancela la anterior;
-- el estado se refleja con `aria-pressed`;
-- el navegador elige fallback si no hay una voz exacta;
-- no se reproduce nada sin una acción del usuario.
-
-Para diagnosticar la selección de locale/voz en desarrollo, se puede activar
-manualmente en la consola del navegador:
-
-```javascript
-document.documentElement.dataset.comunicaSpeechDebug = '1';
-```
-
-Con esa marca el código produce mensajes `console.debug`; por defecto no hay
-ruido de consola.
+La lectura del contenido depende del lector de pantalla del sistema. El
+dictado opcional del formulario público es una función distinta y usa la API
+`SpeechRecognition` del navegador; no controla la lectura de pantalla.
 
 ## Privacidad visible para el usuario
 

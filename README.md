@@ -47,7 +47,7 @@ Comunica+ aborda situaciones en las que una comunicación escolar necesita ser:
 - Flujo público NaviLens anónimo con perspectiva, causa, ubicación y texto
   opcional.
 - Asignación de avisos NaviLens a un curso por parte del administrador.
-- Text-to-Speech mediante `SpeechSynthesis` del navegador.
+- Controles semánticos compatibles con los lectores de pantalla del sistema.
 - Dictado opcional mediante `SpeechRecognition` o
   `webkitSpeechRecognition` en el formulario público.
 - Fallback manual cuando el navegador no ofrece reconocimiento de voz.
@@ -165,7 +165,7 @@ certificación formal. Entre las medidas implementadas se encuentran:
 - mensajes de estado con `role="status"` y `aria-live`;
 - objetivos táctiles grandes y flujo de una pregunta por paso donde aplica;
 - soporte de forced colors y reduced motion en las hojas de estilo existentes;
-- botón separado de Text-to-Speech sin autoplay;
+- compatibilidad con VoiceOver, TalkBack y NVDA mediante semántica HTML nativa;
 - fallback de entrada manual para el dictado no disponible;
 - texto generado escapado en los puntos de inserción dinámicos.
 
@@ -174,7 +174,6 @@ certificación formal. Entre las medidas implementadas se encuentran:
 ```text
 Navegador
    │
-   ├── SpeechSynthesis ── lectura TTS de contenido
    ├── SpeechRecognition ── dictado opcional del formulario público
    │
    ▼
@@ -242,8 +241,9 @@ plugin. El repositorio no declara un mínimo de PHP independiente; se debe usar
 la versión de PHP soportada por esa versión de Moodle.
 
 Para el plugin normal se necesita Moodle con acceso a su base de datos y a sus
-servicios estándar. Text-to-Speech y el dictado dependen de las APIs del
-navegador y son mejoras opcionales.
+servicios estándar. El dictado depende de las APIs del navegador y es una
+mejora opcional; la lectura del contenido la proporciona el lector de pantalla
+del sistema cuando el usuario lo utiliza.
 
 ## Instalación en Moodle
 
@@ -276,31 +276,13 @@ La página de ajustes conserva `speechenabled` y `speechserviceurl` para el
 endpoint legacy `speech.php`. El dictado activo usa directamente
 `SpeechRecognition` del navegador y no utiliza esos ajustes.
 
-## Reconocimiento y síntesis de voz
+## Accesibilidad y voz
 
-### Text-to-Speech
-
-`Escuchar` usa `window.speechSynthesis` y
-`SpeechSynthesisUtterance`. La locale se obtiene de la metadata de idioma del
-contenido Comunica+, no solo de la etiqueta global del documento:
-
-```text
-lang del target/container
-→ locale de contenido del template
-→ idioma de la página Moodle
-→ navigator.language
-```
-
-La selección de voz es:
-
-```text
-locale exacta
-→ misma lengua base
-→ fallback del navegador mediante utterance.lang
-```
-
-Las voces pueden cargarse de forma asíncrona; el código actualiza la lista en
-`voiceschanged`. No hay nombres de voz hardcodeados ni autoplay.
+Comunica+ usa headings, labels, botones nativos, foco visible y estados
+`aria-live` para funcionar con lectores de pantalla del sistema como VoiceOver,
+TalkBack y NVDA. No incluye una capa propia de lectura TTS ni botones
+`Escuchar`/`Parar`; el usuario puede utilizar la función de lectura de su
+lector de pantalla.
 
 ### Speech-to-Text
 
@@ -406,7 +388,8 @@ Esto genera `dist/block_comunicaplus_checkin_<version>.zip` con la raíz
 ## Limitaciones conocidas
 
 - La versión del plugin es alpha (`MATURITY_ALPHA`).
-- Text-to-Speech depende de las voces instaladas y disponibles en el navegador.
+- La lectura del contenido depende del lector de pantalla y de la configuración
+  de accesibilidad del sistema.
 - SpeechRecognition no está disponible en todos los navegadores y puede usar
   un proveedor del navegador.
 - La validación NaviLens actual valida el formato del código, no una registry

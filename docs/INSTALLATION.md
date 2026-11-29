@@ -5,7 +5,8 @@
 - Moodle compatible con `requires = 2024042200`.
 - Acceso de administrador para instalar un plugin local.
 - PHP, base de datos y extensiones soportadas por la versión de Moodle.
-- Navegador moderno para las mejoras opcionales de TTS/STT.
+- Navegador moderno para el dictado opcional STT; la lectura depende del lector
+  de pantalla del sistema.
 
 El plugin declara `MATURITY_ALPHA` y release `v0.5`. El repositorio no fija
 una versión de PHP separada de Moodle.
@@ -147,11 +148,11 @@ La carpeta `speech/` del repositorio queda fuera del paquete Moodle.
 Comprobar que el ZIP contiene `incidencias/version.php` en la primera carpeta
 y que no contiene otra carpeta envolvente.
 
-### No hay voces TTS
+### Lectura del contenido
 
-La lista de voces depende del navegador y del sistema operativo. El código
-espera el evento `voiceschanged` y usa el fallback de la API si no encuentra una
-voz exacta o de la misma lengua.
+Comunica+ no incorpora una capa propia de Text-to-Speech. La lectura depende de
+la función de accesibilidad del sistema, por ejemplo VoiceOver, TalkBack o
+NVDA.
 
 ### No aparece el botón de dictado
 

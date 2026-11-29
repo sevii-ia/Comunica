@@ -35,7 +35,7 @@ $PAGE->set_url(new moodle_url('/local/incidencias/publico.php'));
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title(get_string('public_page_title', 'local_incidencias'));
 $PAGE->set_heading('');
-$PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112728]));
+$PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112906]));
 local_incidencias_require_js_strings();
 
 $codigo      = trim(optional_param('codigo', '', PARAM_RAW_TRIMMED));
@@ -120,24 +120,16 @@ if (!in_array($ocurrido, $eventoids, true)) {
     $ocurrido = '';
 }
 
-// Solo "Otra cosa" puede abrir la pantalla para añadir información.
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' && $ocurrido !== '' && $ocurrido !== 'otra') {
-    $ocurrido = '';
-}
-
 // URL base conservando siempre el código Navilens actual.
 $baseparams = [];
 if ($codigo !== '') {
     $baseparams['codigo'] = $codigo;
 }
 $urlbase = new moodle_url('/local/incidencias/publico.php', $baseparams);
-$urlconparams = static function(array $params) use ($baseparams): string {
-    return (new moodle_url(
-        '/local/incidencias/publico.php',
-        array_merge($baseparams, $params)
-    ))->out(false);
+$formurl = new moodle_url('/local/incidencias/publico.php');
+$urlconparams = static function(array $extra) use ($baseparams): string {
+    return (new moodle_url('/local/incidencias/publico.php', array_merge($baseparams, $extra)))->out(false);
 };
-
 // 2. Procesar envío del formulario (POST)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $codigo !== '' && $error === '') {
     $perspectiva = optional_param('perspectiva', '', PARAM_RAW_TRIMMED);
@@ -216,6 +208,8 @@ if ($publicerrorstatus !== 200) {
 $templatecontext = [
     'contentlang'   => current_language(),
     'urlbase'       => $urlbase->out(false),
+    'formurl'       => $formurl->out(false),
+    'codigo'        => $codigo,
     'error'         => $error,
     'ubicacionlabel' => $ubicacionlabel,
     'enviado'       => $enviado,
@@ -227,8 +221,6 @@ $templatecontext = [
 if (!$error && !$enviado) {
     if ($perspectiva === '') {
         $templatecontext['paso1'] = true;
-        $templatecontext['urlafectado'] = $urlconparams(['perspectiva' => 'afectado']);
-        $templatecontext['urltestigo'] = $urlconparams(['perspectiva' => 'testigo']);
     } else if ($ocurrido === '') {
         $templatecontext['paso2'] = true;
         $templatecontext['perspectiva'] = $perspectiva;
@@ -239,10 +231,6 @@ if (!$error && !$enviado) {
 
         foreach ($eventosdisponibles as $evento) {
             $evento[$evento['id']] = true;
-            $evento['url'] = $urlconparams([
-                'perspectiva' => $perspectiva,
-                'ocurrido' => $evento['id'],
-            ]);
             $templatecontext['eventos'][] = $evento;
         }
     } else {

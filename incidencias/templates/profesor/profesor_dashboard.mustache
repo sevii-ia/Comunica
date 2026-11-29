@@ -58,9 +58,21 @@
                                     <small>{{curso}}</small>
                                 </div>
                                 <div class="teacher-quick-check__moods" role="group" aria-label="{{#str}}teacher_quick_checkin_choose_mood, local_incidencias{{/str}}">
-                                    <a class="teacher-quick-check__mood teacher-quick-check__mood--green" href="{{greenurl}}"><span aria-hidden="true">&#128578;</span><span>{{#str}}severity_green_short, local_incidencias{{/str}}</span></a>
-                                    <a class="teacher-quick-check__mood teacher-quick-check__mood--yellow" href="{{yellowurl}}"><span aria-hidden="true">&#128528;</span><span>{{#str}}severity_yellow_short, local_incidencias{{/str}}</span></a>
-                                    <a class="teacher-quick-check__mood teacher-quick-check__mood--red" href="{{redurl}}"><span aria-hidden="true">&#9785;&#65039;</span><span>{{#str}}severity_red_short, local_incidencias{{/str}}</span></a>
+                                    <form method="get" action="{{quickurl}}">
+                                        <input type="hidden" name="alumnoid" value="{{alumnoid}}">
+                                        <input type="hidden" name="cursoid" value="{{cursoid}}">
+                                        <button class="teacher-quick-check__mood teacher-quick-check__mood--green" type="submit" name="initialmood" value="green"><span aria-hidden="true">&#128578;</span><span>{{#str}}severity_green_short, local_incidencias{{/str}}</span></button>
+                                    </form>
+                                    <form method="get" action="{{quickurl}}">
+                                        <input type="hidden" name="alumnoid" value="{{alumnoid}}">
+                                        <input type="hidden" name="cursoid" value="{{cursoid}}">
+                                        <button class="teacher-quick-check__mood teacher-quick-check__mood--yellow" type="submit" name="initialmood" value="yellow"><span aria-hidden="true">&#128528;</span><span>{{#str}}severity_yellow_short, local_incidencias{{/str}}</span></button>
+                                    </form>
+                                    <form method="get" action="{{quickurl}}">
+                                        <input type="hidden" name="alumnoid" value="{{alumnoid}}">
+                                        <input type="hidden" name="cursoid" value="{{cursoid}}">
+                                        <button class="teacher-quick-check__mood teacher-quick-check__mood--red" type="submit" name="initialmood" value="red"><span aria-hidden="true">&#9785;&#65039;</span><span>{{#str}}severity_red_short, local_incidencias{{/str}}</span></button>
+                                    </form>
                                 </div>
                             </article>
                         {{/quickstudents}}

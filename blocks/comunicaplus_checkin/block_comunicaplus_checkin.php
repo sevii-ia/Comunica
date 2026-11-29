@@ -93,9 +93,7 @@ class block_comunicaplus_checkin extends block_base {
 
         $links = '';
         foreach ($choices as $choice) {
-            $url = new moodle_url('/local/incidencias/alumno/crear.php', [
-                'initialmood' => $choice['mood'],
-            ]);
+            $url = new moodle_url('/local/incidencias/alumno/crear.php');
             $linkcontent = html_writer::tag('span', $choice['icon'], [
                 'class' => 'comunicaplus-checkin__icon',
                 'aria-hidden' => 'true',
@@ -103,9 +101,18 @@ class block_comunicaplus_checkin extends block_base {
             $linkcontent .= html_writer::tag('span', $choice['label'], [
                 'class' => 'comunicaplus-checkin__label',
             ]);
-            $links .= html_writer::link($url, $linkcontent, [
+            $links .= html_writer::start_tag('form', [
+                'method' => 'get',
+                'action' => $url->out(false),
+                'class' => 'comunicaplus-checkin__choice-form',
+            ]);
+            $links .= html_writer::tag('button', $linkcontent, [
+                'type' => 'submit',
+                'name' => 'initialmood',
+                'value' => $choice['mood'],
                 'class' => 'comunicaplus-checkin__choice ' . $choice['class'],
             ]);
+            $links .= html_writer::end_tag('form');
         }
 
         $titleid = 'comunicaplus-checkin-title-' . $this->instance->id;
@@ -298,11 +305,7 @@ class block_comunicaplus_checkin extends block_base {
         ];
         $links = '';
         foreach ($choices as $choice) {
-            $url = new moodle_url('/local/incidencias/profesor/seguimiento.php', [
-                'cursoid' => $courseid,
-                'alumnoid' => $studentid,
-                'initialmood' => $choice['mood'],
-            ]);
+            $url = new moodle_url('/local/incidencias/profesor/seguimiento.php');
             $linkcontent = html_writer::tag('span', $choice['icon'], [
                 'class' => 'comunicaplus-checkin__icon',
                 'aria-hidden' => 'true',
@@ -310,9 +313,28 @@ class block_comunicaplus_checkin extends block_base {
             $linkcontent .= html_writer::tag('span', $choice['label'], [
                 'class' => 'comunicaplus-checkin__label',
             ]);
-            $links .= html_writer::link($url, $linkcontent, [
+            $links .= html_writer::start_tag('form', [
+                'method' => 'get',
+                'action' => $url->out(false),
+                'class' => 'comunicaplus-checkin__choice-form',
+            ]);
+            $links .= html_writer::empty_tag('input', [
+                'type' => 'hidden',
+                'name' => 'cursoid',
+                'value' => $courseid,
+            ]);
+            $links .= html_writer::empty_tag('input', [
+                'type' => 'hidden',
+                'name' => 'alumnoid',
+                'value' => $studentid,
+            ]);
+            $links .= html_writer::tag('button', $linkcontent, [
+                'type' => 'submit',
+                'name' => 'initialmood',
+                'value' => $choice['mood'],
                 'class' => 'comunicaplus-checkin__choice ' . $choice['class'],
             ]);
+            $links .= html_writer::end_tag('form');
         }
         $titleid = 'comunicaplus-checkin-mood-title-' . $this->instance->id;
         $content = html_writer::start_tag('section', [

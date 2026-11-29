@@ -267,11 +267,6 @@ function local_incidencias_build_selectors(
 
 function local_incidencias_build_quick_students($rows): array {
     $students = [];
-    $moods = [
-        'green' => 'greenurl',
-        'yellow' => 'yellowurl',
-        'red' => 'redurl',
-    ];
 
     foreach ($rows as $row) {
         $studentid = (int)$row->userid;
@@ -280,14 +275,9 @@ function local_incidencias_build_quick_students($rows): array {
         $student = [
             'nombre' => $name ?: get_string('student_number', 'local_incidencias', $studentid),
             'curso' => format_string($row->cursosname ?: $row->cursofullname),
+            'alumnoid' => $studentid,
+            'cursoid' => $courseid,
         ];
-        foreach ($moods as $mood => $key) {
-            $student[$key] = (new moodle_url('/local/incidencias/profesor/seguimiento.php', [
-                'alumnoid' => $studentid,
-                'cursoid' => $courseid,
-                'initialmood' => $mood,
-            ]))->out(false);
-        }
         $students[] = $student;
     }
 
@@ -403,6 +393,7 @@ function local_incidencias_dashboard_data(
         'nombrecurso' => $nombreCurso,
         'crearurl' => (new moodle_url('/local/incidencias/profesor/crear.php'))->out(false),
         'formurl' => (new moodle_url('/local/incidencias/profesor/index.php'))->out(false),
+        'quickurl' => (new moodle_url('/local/incidencias/profesor/seguimiento.php'))->out(false),
         'cursos' => $selectores['cursos'],
         'colores' => $selectores['colores'],
         'quickcursos' => $quickSelectores['cursos'],

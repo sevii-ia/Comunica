@@ -27,7 +27,7 @@ function local_incidencias_require_js_strings(): void {
     global $PAGE;
 
     $PAGE->requires->strings_for_js([
-        'action_listen', 'action_stop', 'action_back', 'action_change_answers',
+        'action_back', 'action_change_answers',
         'action_change_student', 'action_send_now', 'action_save_followup',
         'student_adult_tutor', 'student_adult_orientation', 'student_adult_family',
         'student_q_good', 'student_q_recess_with', 'student_q_talk', 'student_q_talk_today',

@@ -27,7 +27,7 @@ Entry point Moodle
         ├── Moodle DML ───────────────┐
         ├── Moodle Cache (público)     │
         ├── Moodle Privacy API        │
-        └── navegador: TTS/STT        │
+        └── navegador: STT opcional   │
                                       ▼
                          Base de datos Moodle
                          local_incidencias
@@ -89,7 +89,7 @@ plantilla. No existe un framework MVC separado.
 ### Presentación
 
 Las vistas están en `incidencias/templates/`. Incluyen Mustache, CSS de la
-interfaz y JavaScript para pasos guiados, filtros, TTS y dictado público.
+interfaz y JavaScript para pasos guiados, filtros y dictado público.
 El bloque del Dashboard tiene su propia hoja `blocks/comunicaplus_checkin/styles.css`
 y no inyecta markup mediante JavaScript.
 
@@ -230,35 +230,12 @@ El dashboard muestra un preview de cinco incidencias y diez alumnos ordenados
 por actividad relevante. Las páginas de historial y estado completo usan
 `COUNT` más `LIMIT/OFFSET` y conservan los filtros autorizados.
 
-## Voz en el navegador
+## Accesibilidad y voz en el navegador
 
-### Text-to-Speech
-
-Las tres plantillas activas con botón `Escuchar` son:
-
-- `templates/alumno/alumno_seguimiento.mustache`;
-- `templates/profesor/profesor_seguimiento.mustache`;
-- `templates/publico_navilens_incidencias.mustache`.
-
-Cada botón crea un `SpeechSynthesisUtterance`, cancela una lectura anterior,
-mantiene `aria-pressed`, limpia el estado en `onend`/`onerror` y espera a
-`voiceschanged` cuando la lista aún no está disponible. La locale se resuelve
-por contenido en cada activación:
-
-```text
-lang más cercano al target
-  → data-content-locale del template
-  → document.documentElement.lang
-  → navigator.language
-  → locale normalizada
-  → voz exacta
-  → misma lengua base
-  → fallback del navegador mediante utterance.lang
-```
-
-El template recibe `contentlang` desde `current_language()`. No hay autoplay.
-Los diagnósticos se activan únicamente si el documento tiene
-`data-comunica-speech-debug="1"`; en ese caso se usa `console.debug`.
+Las vistas usan headings, labels, botones nativos, foco visible y estados
+`aria-live` para que el contenido sea interpretable por lectores de pantalla
+del sistema como VoiceOver, TalkBack y NVDA. No hay una capa propia de lectura
+TTS ni controles `Escuchar`/`Parar` en los flujos activos.
 
 ### Speech-to-Text
 

@@ -20,6 +20,12 @@ if (-not $versionMatch.Success) {
 $version = $versionMatch.Groups[1].Value
 $zipPath = Join-Path $distRoot "local_incidencias_$version.zip"
 
+# Keep only the current installable package for this plugin in dist/.
+if (Test-Path -LiteralPath $distRoot -PathType Container) {
+    Get-ChildItem -LiteralPath $distRoot -Filter 'local_incidencias_*.zip' -File |
+        Remove-Item -Force
+}
+
 try {
     if (Test-Path -LiteralPath $stagingRoot) {
         Remove-Item -LiteralPath $stagingRoot -Recurse -Force

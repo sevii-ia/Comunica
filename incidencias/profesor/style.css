@@ -357,6 +357,11 @@
     gap: 6px;
 }
 
+.teacher-quick-check__moods > form {
+    display: flex;
+    margin: 0;
+}
+
 .teacher-quick-check__mood {
     display: inline-flex;
     min-width: 76px;
@@ -369,9 +374,13 @@
     border: 1px solid #c8dfe2;
     border-radius: 10px;
     color: var(--teacher-ink);
+    font-family: inherit;
     font-size: 0.75rem;
     font-weight: 800;
     text-decoration: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
 }
 
 .teacher-quick-check__mood:hover,
@@ -1267,9 +1276,11 @@
    ========================================================================== */
 
 body.faro-seguimiento-full {
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden !important;
+    min-height: 100vh;
+    min-height: 100dvh;
+    height: auto;
+    overflow-x: hidden !important;
+    overflow-y: visible !important;
     background: #eef6f8 !important;
 }
 
@@ -1291,20 +1302,15 @@ body.faro-seguimiento-full .drawer-toggles {
     display: none !important;
 }
 
-/* #page empieza justo debajo del navbar y scrollea por dentro (sin barra visible). */
+/* #page empieza justo debajo del navbar y deja que el documento haga scroll. */
 body.faro-seguimiento-full #page {
-    height: calc(100vh - var(--faro-nav, 61px));
-    height: calc(100dvh - var(--faro-nav, 61px));
-    min-height: 0;
+    min-height: calc(100vh - var(--faro-nav, 61px));
+    min-height: calc(100dvh - var(--faro-nav, 61px));
+    height: auto;
     margin: var(--faro-nav, 61px) 0 0 !important;
     padding: 0 !important;
-    overflow: auto;
+    overflow: visible;
     overflow-x: hidden;
-    scrollbar-width: none;
-}
-
-body.faro-seguimiento-full #page::-webkit-scrollbar {
-    display: none;
 }
 
 body.faro-seguimiento-full #topofscroll,
@@ -1339,17 +1345,20 @@ body.faro-seguimiento-full .faro-wrap {
     max-width: none !important;
     min-height: calc(100vh - var(--faro-nav, 61px));
     min-height: calc(100dvh - var(--faro-nav, 61px));
+    height: auto;
     margin: 0 !important;
     padding: 0 !important;
     background: #eef6f8;
+    overflow: visible;
     overflow-x: hidden;
 }
 
 body.faro-seguimiento-full .faro-wrap .faro-lti {
-    flex: 1;
+    flex: 0 1 auto;
     display: flex;
     flex-direction: column;
-    min-height: 0 !important;
+    min-height: calc(100vh - var(--faro-nav, 61px)) !important;
+    min-height: calc(100dvh - var(--faro-nav, 61px)) !important;
     margin: 0 !important;
     border: 0 !important;
     border-radius: 0 !important;
@@ -1495,22 +1504,6 @@ body.faro-seguimiento-full .faro-stage {
     margin-top: 8px;
     color: #4f6f76;
     font-size: 0.9rem;
-}
-
-.faro-speak {
-    min-height: 44px;
-    margin: 0 auto 16px;
-    padding: 8px 16px;
-    border: 2px solid #cfe2e7;
-    border-radius: 12px;
-    background: #fff;
-    color: #173d47;
-    cursor: pointer;
-    font: 700 15px/1.2 "Atkinson Hyperlegible", sans-serif;
-}
-
-.faro-speak:hover {
-    border-color: #0e7c86;
 }
 
 .signal-table__grid {

@@ -39,13 +39,12 @@ un bloque:
 2. Mantener estados accesibles mediante `aria-live` y `aria-pressed` donde ya
    existan.
 3. Escapar contenido dinámico antes de insertarlo como texto.
-4. No activar TTS automáticamente.
-5. Mantener separado TTS de STT; la lectura no debe iniciar ni detener el
-   reconocimiento.
-6. En TTS, resolver la locale desde el target/contenedor antes de usar el
-   idioma global de Moodle.
-7. Mantener los diagnósticos detrás de
-   `document.documentElement.dataset.comunicaSpeechDebug === '1'`.
+4. Mantener headings, labels, botones nativos y foco semántico para VoiceOver,
+   TalkBack y NVDA.
+5. Mantener separado el dictado STT del comportamiento del lector de pantalla.
+6. No añadir lectura TTS personalizada, botones `Escuchar`/`Parar` ni habla
+   automática.
+7. Preservar `aria-live` para los estados de dictado donde ya exista.
 
 El STT público usa directamente `SpeechRecognition` o
 `webkitSpeechRecognition`. No reintroducir MediaRecorder, Blob, FormData ni la
@@ -130,7 +129,7 @@ usa la API de reconocimiento del navegador y no los llama.
 - Moodle core y sus APIs de contexto, DML, Cache, Privacy, File/Output donde
   Moodle las proporcione; el flujo actual no tiene un upload activo de archivos
   de incidencia.
-- APIs browser `SpeechSynthesis` y `SpeechRecognition` para voz opcional.
+- API browser `SpeechRecognition` para dictado opcional.
 - FastAPI, Uvicorn, python-multipart y faster-whisper solo para el servicio
   speech legacy/development.
 - MariaDB en el entorno Docker local.

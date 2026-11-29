@@ -65,8 +65,6 @@ $string['change_student'] = 'Cambiar alumno';
 $string['select'] = 'Seleccionar';
 $string['save'] = 'Guardar';
 $string['send_now'] = 'Enviar ahora';
-$string['listen'] = 'Escuchar';
-$string['stop'] = 'Parar';
 $string['back'] = 'Volver';
 $string['change_answers'] = 'Cambiar respuestas';
 $string['finish'] = 'Terminar';
@@ -288,8 +286,6 @@ $string['speech_error_connection'] = 'No se pudo conectar con el servicio de tra
 $string['speech_error_transcription'] = 'No se pudo transcribir el audio.';
 $string['speech_error_response'] = 'No se pudo validar la respuesta de transcripción.';
 
-$string['action_listen'] = 'Escuchar';
-$string['action_stop'] = 'Parar';
 $string['action_back'] = 'Volver';
 $string['action_change_answers'] = 'Cambiar respuestas';
 $string['action_change_student'] = 'Cambiar alumno';
