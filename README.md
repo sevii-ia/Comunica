@@ -131,7 +131,7 @@ incidencia resuelta hay que devolverla primero a `en_proceso`.
 
 ### Envío público
 
-`incidencias/publico.php` muestra un flujo público accesible por código
+`local/incidencias/publico.php` muestra un flujo público accesible por código
 NaviLens. El código se valida sintácticamente; el código no se verifica contra
 un registro externo de NaviLens.
 
@@ -200,19 +200,20 @@ dictado activo.
 ## Estructura del proyecto
 
 ```text
-incidencias/
-├── alumno/                 # páginas y estilos del alumnado
-├── profesor/               # páginas, consultas, panel y gestión docente
-├── templates/              # Mustache y JavaScript inline
-├── classes/                # navegación y Moodle Privacy API
-├── db/                     # install.xml, upgrade, caches y hooks
-├── lang/en, lang/es/       # language packs
-├── publiclib.php           # rate limiting y helpers del flujo público
-├── publico.php             # flujo NaviLens anónimo
-├── lib.php                 # acceso, lifecycle, labels y strings JS
-├── settings.php            # configuración legacy del servicio externo
-├── speech.php              # endpoint legacy de transcripción
-└── tests/                  # tests Moodle PHPUnit
+local/
+└── incidencias/
+    ├── alumno/             # páginas y estilos del alumnado
+    ├── profesor/           # páginas, consultas, panel y gestión docente
+    ├── templates/          # Mustache y JavaScript inline
+    ├── classes/            # navegación y Moodle Privacy API
+    ├── db/                 # install.xml, upgrade, caches y hooks
+    ├── lang/en, lang/es/   # language packs
+    ├── publiclib.php      # rate limiting y helpers del flujo público
+    ├── publico.php        # flujo NaviLens anónimo
+    ├── lib.php            # acceso, lifecycle, labels y strings JS
+    ├── settings.php       # configuración legacy del servicio externo
+    ├── speech.php         # endpoint legacy de transcripción
+    └── tests/              # tests Moodle PHPUnit
 scripts/
 ├── build-plugin-package.ps1
 └── build-block-package.ps1
@@ -352,8 +353,8 @@ del curso. Esto no constituye una certificación GDPR.
 El repositorio contiene tests Moodle PHPUnit en:
 
 ```text
-incidencias/tests/lifecycle_test.php
-incidencias/tests/privacy/provider_test.php
+local/incidencias/tests/lifecycle_test.php
+local/incidencias/tests/privacy/provider_test.php
 ```
 
 Cubren transiciones de estado, alcance por curso, acceso docente, acceso
@@ -370,7 +371,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
   -File .\scripts\build-plugin-package.ps1
 ```
 
-El script lee la versión de `incidencias/version.php` y genera
+El script lee la versión de `local/incidencias/version.php` y genera
 `dist/local_incidencias_<version>.zip`. También valida que el primer entry sea
 `incidencias/`, que no exista un wrapper duplicado y que el paquete no incluya
 tests, `leng/`, metadata git ni el servicio `speech/`.

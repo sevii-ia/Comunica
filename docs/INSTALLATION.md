@@ -69,7 +69,7 @@ No se debe producir una ruta anidada como `local/incidencias/incidencias/`.
 
 ## Actualización
 
-La versión se declara en `incidencias/version.php`. Para actualizar:
+La versión se declara en `local/incidencias/version.php`. Para actualizar:
 
 1. Incrementar la versión siguiendo la convención de Moodle.
 2. Construir un ZIP nuevo.
@@ -78,13 +78,13 @@ La versión se declara en `incidencias/version.php`. Para actualizar:
    interfaz todavía muestra plantillas antiguas.
 
 No hay una migración XMLDB nueva documentada en el estado actual. La estructura
-instalada se describe en `docs/ARCHITECTURE.md` y en `incidencias/db/install.xml`.
+instalada se describe en `docs/ARCHITECTURE.md` y en `local/incidencias/db/install.xml`.
 
 ## Configuración actual
 
 Los flujos principales no requieren una API key ni un servicio externo.
 
-La página de ajustes `incidencias/settings.php` conserva:
+La página de ajustes `local/incidencias/settings.php` conserva:
 
 - `speechenabled`;
 - `speechserviceurl`.
@@ -132,11 +132,11 @@ Tras la instalación:
 
 El script `scripts/build-plugin-package.ps1`:
 
-- lee `$plugin->version` de `incidencias/version.php`;
+- lee `$plugin->version` de `local/incidencias/version.php`;
 - copia el plugin bajo la carpeta raíz `incidencias/`;
 - excluye `leng/`, tests y metadatos de desarrollo;
 - elimina mapas, `__pycache__`, `.pyc` y `.DS_Store`;
-- excluye el servicio `incidencias/speech/` si existiera;
+- excluye el servicio `local/incidencias/speech/` si existiera;
 - comprueba la forma del ZIP y evita un wrapper duplicado.
 
 La carpeta `speech/` del repositorio queda fuera del paquete Moodle.

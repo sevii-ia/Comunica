@@ -2,7 +2,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$pluginSource = Join-Path $repoRoot 'incidencias'
+$pluginSource = Join-Path $repoRoot 'local\incidencias'
 $stagingRoot = Join-Path $repoRoot '.package-build'
 $distRoot = Join-Path $repoRoot 'dist'
 $versionFile = Join-Path $pluginSource 'version.php'

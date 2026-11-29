@@ -1,4 +1,4 @@
-.dev
-graphify-out/cache
-mod
-.package-build/
+.dev/
+docker-compose.yml
+dist/
+graphify-out/

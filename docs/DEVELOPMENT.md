@@ -3,7 +3,7 @@
 ## Organización del repositorio
 
 ```text
-incidencias/   plugin Moodle local
+local/incidencias/ plugin Moodle local
 mod/            código auxiliar/experimental relacionado con Moodle
 speech/         servicio FastAPI + faster-whisper legacy
 scripts/        empaquetado y verificaciones del repositorio
@@ -11,7 +11,7 @@ dist/           artefactos ZIP generados
 docs/           documentación de arquitectura, instalación y uso
 ```
 
-Dentro de `incidencias/`, las páginas se separan por flujo (`alumno/`,
+Dentro de `local/incidencias/`, las páginas se separan por flujo (`alumno/`,
 `profesor/` y raíz pública), mientras que `templates/` contiene las vistas
 Mustache con interacción JavaScript.
 
@@ -53,7 +53,7 @@ arquitectura.
 
 ## Base de datos
 
-La fuente de instalación es `incidencias/db/install.xml`. Las dos tablas
+La fuente de instalación es `local/incidencias/db/install.xml`. Las dos tablas
 principales son:
 
 - `local_incidencias`: incidencias asociadas a un curso, con descripción,
@@ -70,8 +70,8 @@ XMLDB de Moodle y probarse en una instalación existente; no basta con cambiar
 Tests Moodle PHPUnit presentes:
 
 ```text
-incidencias/tests/lifecycle_test.php
-incidencias/tests/privacy/provider_test.php
+local/incidencias/tests/lifecycle_test.php
+local/incidencias/tests/privacy/provider_test.php
 ```
 
 No hay suite de navegador JavaScript en el repositorio. Sin una instalación
@@ -96,7 +96,7 @@ metadata git y el servicio speech del plugin empaquetado.
 
 ## Versionado y release
 
-El número efectivo se toma de `incidencias/version.php`:
+El número efectivo se toma de `local/incidencias/version.php`:
 
 ```php
 $plugin->component = 'local_incidencias';
@@ -112,8 +112,8 @@ incluye una pipeline CI ni un workflow de deployment identificado.
 Los siguientes elementos forman una implementación conservada y no el camino
 activo de dictado:
 
-- `incidencias/speech.php`;
-- `incidencias/publiclib.php::local_incidencias_speech_service_url()`;
+- `local/incidencias/speech.php`;
+- `local/incidencias/publiclib.php::local_incidencias_speech_service_url()`;
 - opciones `speechenabled` y `speechserviceurl`;
 - `speech/app.py`;
 - `speech/Dockerfile`;

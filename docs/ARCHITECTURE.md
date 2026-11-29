@@ -39,28 +39,28 @@ Entry point Moodle
 
 ## Puntos de entrada
 
-- `incidencias/index.php`: entrada general del plugin y navegación hacia el
+- `local/incidencias/index.php`: entrada general del plugin y navegación hacia el
   área disponible para el usuario.
-- `incidencias/alumno/index.php`: consulta del área del alumno.
-- `incidencias/alumno/crear.php`: creación guiada de una incidencia del alumno.
-- `incidencias/profesor/index.php`: entrada al panel docente.
-- `incidencias/profesor/dashboard.php`: preparación de datos del panel.
-- `incidencias/profesor/crear.php`: selección del curso y del alumno para una
+- `local/incidencias/alumno/index.php`: consulta del área del alumno.
+- `local/incidencias/alumno/crear.php`: creación guiada de una incidencia del alumno.
+- `local/incidencias/profesor/index.php`: entrada al panel docente.
+- `local/incidencias/profesor/dashboard.php`: preparación de datos del panel.
+- `local/incidencias/profesor/crear.php`: selección del curso y del alumno para una
   incidencia docente.
-- `incidencias/profesor/seguimiento.php`: formulario y creación del seguimiento
+- `local/incidencias/profesor/seguimiento.php`: formulario y creación del seguimiento
   docente.
-- `incidencias/profesor/incidencia.php`: detalle y operaciones sobre una
+- `local/incidencias/profesor/incidencia.php`: detalle y operaciones sobre una
   incidencia existente.
-- `incidencias/profesor/historial.php`: historial completo paginado con filtros
+- `local/incidencias/profesor/historial.php`: historial completo paginado con filtros
   y acciones por registro.
-- `incidencias/profesor/estado_curso.php`: matriz completa de seis semanas,
+- `local/incidencias/profesor/estado_curso.php`: matriz completa de seis semanas,
   paginada por alumno.
-- `incidencias/profesor/eliminar.php`: confirmación y eliminación POST de una
+- `local/incidencias/profesor/eliminar.php`: confirmación y eliminación POST de una
   incidencia normal, exclusiva para site administrators.
-- `incidencias/profesor/navilens.php`: gestión docente/administrativa de avisos
+- `local/incidencias/profesor/navilens.php`: gestión docente/administrativa de avisos
   NaviLens.
-- `incidencias/publico.php`: formulario público anónimo para NaviLens.
-- `incidencias/speech.php`: endpoint separado de transcripción legacy; no es
+- `local/incidencias/publico.php`: formulario público anónimo para NaviLens.
+- `local/incidencias/speech.php`: endpoint separado de transcripción legacy; no es
   llamado por el flujo browser actual.
 - `blocks/comunicaplus_checkin/block_comunicaplus_checkin.php`: bloque nativo
   del Dashboard que enlaza al flujo existente de creación del alumno.
@@ -75,20 +75,20 @@ plantilla. No existe un framework MVC separado.
 
 ### Lógica compartida
 
-- `incidencias/lib.php`: autorización por curso, labels, estados, transiciones
+- `local/incidencias/lib.php`: autorización por curso, labels, estados, transiciones
   y recursos compartidos del plugin.
-- `incidencias/publiclib.php`: rate limiting, replay guard y helpers del flujo
+- `local/incidencias/publiclib.php`: rate limiting, replay guard y helpers del flujo
   público; también contiene el helper de la URL del servicio speech legacy.
-- `incidencias/profesor/queries.php`: consultas del dashboard y filtros
+- `local/incidencias/profesor/queries.php`: consultas del dashboard y filtros
   docentes.
-- `incidencias/classes/local/hooks/navigation.php`: integración de navegación
+- `local/incidencias/classes/local/hooks/navigation.php`: integración de navegación
   Moodle.
-- `incidencias/classes/privacy/provider.php`: exportación, anonimización y
+- `local/incidencias/classes/privacy/provider.php`: exportación, anonimización y
   eliminación conforme a Moodle Privacy API.
 
 ### Presentación
 
-Las vistas están en `incidencias/templates/`. Incluyen Mustache, CSS de la
+Las vistas están en `local/incidencias/templates/`. Incluyen Mustache, CSS de la
 interfaz y JavaScript para pasos guiados, filtros y dictado público.
 El bloque del Dashboard tiene su propia hoja `blocks/comunicaplus_checkin/styles.css`
 y no inyecta markup mediante JavaScript.
@@ -106,7 +106,7 @@ envía y valida dentro del flujo existente.
 
 ## Modelo de datos
 
-`incidencias/db/install.xml` define dos tablas del plugin. Moodle añade el
+`local/incidencias/db/install.xml` define dos tablas del plugin. Moodle añade el
 prefijo configurado al nombre físico.
 
 ### `local_incidencias`
@@ -139,7 +139,7 @@ usuario asociado, relación de estudiante y capability antes de escribir. Los
 detalles docentes no se consideran autorizados por conocer un `id`: primero se
 comprueba el alcance de curso.
 
-No se define una capability propia en `incidencias/db/access.php`; el modelo
+No se define una capability propia en `local/incidencias/db/access.php`; el modelo
 docente reutiliza la capability estándar `mod/assign:grade`.
 
 ## Flujos de ejecución
@@ -152,7 +152,7 @@ AJAX de Moodle para las incidencias. El JavaScript de las plantillas controla
 pasos, filtros, estados de voz y dictado, pero las mutaciones de datos se
 envían a las páginas PHP correspondientes.
 
-La única llamada HTTP externa conservada es la de `incidencias/speech.php`
+La única llamada HTTP externa conservada es la de `local/incidencias/speech.php`
 hacia `/transcribe` del servicio FastAPI legacy. El flujo browser activo no la
 ejecuta.
 
@@ -249,7 +249,7 @@ plugin.
 
 `speech/app.py` expone un servicio FastAPI que acepta audio multipart y usa
 `faster-whisper`. `docker-compose.yml` lo arranca como servicio opcional de
-desarrollo. `incidencias/speech.php` actúa como endpoint Moodle legacy hacia
+desarrollo. `local/incidencias/speech.php` actúa como endpoint Moodle legacy hacia
 ese servicio y conserva la configuración `speechenabled`/
 `speechserviceurl`.
 
