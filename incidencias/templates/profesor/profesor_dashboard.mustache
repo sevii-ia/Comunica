@@ -5,7 +5,7 @@
     <div class="teacher-dashboard__topbar">
         <div>
             <p class="teacher-dashboard__eyebrow">{{#str}}teacher_dashboard_eyebrow, local_incidencias{{/str}}</p>
-            <h2 id="teacher-dashboard-title">{{#str}}teacher_dashboard_title, local_incidencias{{/str}}</h2>
+            <h1 id="teacher-dashboard-title">{{#str}}teacher_dashboard_title, local_incidencias{{/str}}</h1>
             <p class="teacher-dashboard__subtitle">{{docentenombre}} · {{nombrecurso}}</p>
         </div>
         <a class="teacher-dashboard__new" href="{{crearurl}}">
@@ -14,6 +14,65 @@
     </div>
 
     {{! FILTROS DE BÚSQUEDA (Curso y Color) }}
+    <section class="dashboard-panel teacher-quick-check" aria-labelledby="teacher-quick-check-title">
+        <div class="dashboard-panel__heading">
+            <div>
+                <p class="dashboard-panel__kicker">{{#str}}teacher_quick_checkin_kicker, local_incidencias{{/str}}</p>
+                <h2 id="teacher-quick-check-title">{{#str}}teacher_quick_checkin_title, local_incidencias{{/str}}</h2>
+            </div>
+        </div>
+        <p class="dashboard-panel__note">{{#str}}teacher_quick_checkin_hint, local_incidencias{{/str}}</p>
+
+        <form class="teacher-quick-check__form" method="get" action="{{formurl}}">
+            <label for="teacher-quick-course">
+                <span>{{#str}}teacher_quick_checkin_course, local_incidencias{{/str}}</span>
+                <select id="teacher-quick-course" name="quickcursoid">
+                    <option value="0">{{#str}}teacher_quick_checkin_select_course, local_incidencias{{/str}}</option>
+                    {{#quickcursos}}
+                        <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                    {{/quickcursos}}
+                </select>
+            </label>
+            <label for="teacher-quick-student">
+                <span>{{#str}}teacher_quick_checkin_student, local_incidencias{{/str}}</span>
+                <input id="teacher-quick-student" type="search" name="quickq" value="{{quickbusqueda}}" placeholder="{{#str}}teacher_quick_checkin_search_placeholder, local_incidencias{{/str}}" autocomplete="off">
+            </label>
+            <button class="teacher-dashboard__filter-button teacher-quick-check__submit" type="submit">{{#str}}teacher_quick_checkin_search, local_incidencias{{/str}}</button>
+        </form>
+
+        {{^quickcourseselected}}
+            <p class="teacher-quick-check__message">{{#str}}teacher_quick_checkin_select_course_first, local_incidencias{{/str}}</p>
+        {{/quickcourseselected}}
+
+        {{#quickcourseselected}}
+            {{^quicksearchactive}}
+                <p class="teacher-quick-check__message">{{#str}}teacher_quick_checkin_search_hint, local_incidencias{{/str}}</p>
+            {{/quicksearchactive}}
+            {{#quicksearchactive}}
+                {{#tienequickstudents}}
+                    <div class="teacher-quick-check__results" aria-live="polite">
+                        {{#quickstudents}}
+                            <article class="teacher-quick-check__student">
+                                <div class="teacher-quick-check__student-info">
+                                    <strong>{{nombre}}</strong>
+                                    <small>{{curso}}</small>
+                                </div>
+                                <div class="teacher-quick-check__moods" role="group" aria-label="{{#str}}teacher_quick_checkin_choose_mood, local_incidencias{{/str}}">
+                                    <a class="teacher-quick-check__mood teacher-quick-check__mood--green" href="{{greenurl}}"><span aria-hidden="true">&#128578;</span><span>{{#str}}severity_green_short, local_incidencias{{/str}}</span></a>
+                                    <a class="teacher-quick-check__mood teacher-quick-check__mood--yellow" href="{{yellowurl}}"><span aria-hidden="true">&#128528;</span><span>{{#str}}severity_yellow_short, local_incidencias{{/str}}</span></a>
+                                    <a class="teacher-quick-check__mood teacher-quick-check__mood--red" href="{{redurl}}"><span aria-hidden="true">&#9785;&#65039;</span><span>{{#str}}severity_red_short, local_incidencias{{/str}}</span></a>
+                                </div>
+                            </article>
+                        {{/quickstudents}}
+                    </div>
+                {{/tienequickstudents}}
+                {{^tienequickstudents}}
+                    <p class="teacher-quick-check__message">{{#str}}teacher_quick_checkin_no_students, local_incidencias{{/str}}</p>
+                {{/tienequickstudents}}
+            {{/quicksearchactive}}
+        {{/quickcourseselected}}
+    </section>
+
     <form class="teacher-dashboard__filters" method="get" action="{{formurl}}">
         <label for="teacher-filter-course">
             <span>{{#str}}course, local_incidencias{{/str}}</span>
@@ -68,7 +127,7 @@
             <div class="dashboard-panel__heading">
                 <div>
                     <p class="dashboard-panel__kicker">{{#str}}teacher_history, local_incidencias{{/str}}</p>
-                    <h3>{{#str}}teacher_records, local_incidencias{{/str}}</h3>
+                    <h2>{{#str}}teacher_records, local_incidencias{{/str}}</h2>
                 </div>
                 <span class="dashboard-panel__count">{{totalincidencias}}</span>
             </div>
@@ -84,7 +143,6 @@
                 <div class="alert-list">
                     {{#avisos}}
                         <div class="alert-row">
-                            <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
                             <span class="severity-dot severity-dot--{{clasegravedad}}" aria-hidden="true"></span>
                             <div class="alert-row__content">
                                 <div class="alert-row__title-line">
@@ -94,10 +152,26 @@
                                 <p>{{descripcion}}</p>
                                 <small>{{curso}} · {{fecha}} · {{gravedadlabel}}</small>
                             </div>
+                            <div class="alert-row__actions">
+                                <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
+                                {{#puedeborrar}}
+                                    <form method="post" action="{{eliminarurl}}" class="dashboard-delete-form">
+                                        <input type="hidden" name="id" value="{{id}}">
+                                        <input type="hidden" name="action" value="confirm">
+                                        <input type="hidden" name="sesskey" value="{{eliminarsesskey}}">
+                                        <button type="submit" class="dashboard-delete-button" aria-label="{{#str}}delete_incident, local_incidencias{{/str}}">{{#str}}delete_short, local_incidencias{{/str}}</button>
+                                    </form>
+                                {{/puedeborrar}}
+                            </div>
                         </div>
                     {{/avisos}}
                 </div>
             {{/tieneavisos}}
+        {{#tienehistorialcompleto}}
+            <div class="dashboard-panel__footer">
+                <a class="alert-row__action" href="{{historialurl}}">{{#str}}view_all_followups, local_incidencias{{/str}}</a>
+            </div>
+        {{/tienehistorialcompleto}}
         </article>
 
         {{! TABLA DE EVOLUCIÓN POR ALUMNO (6 SEMANAS) }}
@@ -105,9 +179,11 @@
             <div class="dashboard-panel__heading">
                 <div>
                     <p class="dashboard-panel__kicker">{{#str}}teacher_weekly_evolution, local_incidencias{{/str}}</p>
-                    <h3>{{#str}}teacher_course_state, local_incidencias{{/str}} <span>({{#str}}teacher_last_six_weeks, local_incidencias{{/str}})</span></h3>
+                    <h2>{{#str}}teacher_course_state, local_incidencias{{/str}} <span>({{#str}}teacher_last_six_weeks, local_incidencias{{/str}})</span></h2>
                 </div>
+                <span class="dashboard-panel__count" title="{{#str}}teacher_total_students, local_incidencias{{/str}}">{{totalalumnos}}</span>
             </div>
+            <p class="dashboard-panel__note">{{alumnostexto}}</p>
 
             {{^tienealumnos}}
                 <div class="dashboard-empty dashboard-empty--compact">
@@ -139,12 +215,26 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="signal-legend">
-                    <span><i class="signal-cell--verde" aria-hidden="true"></i> {{#str}}teacher_legend_green, local_incidencias{{/str}}</span>
-                    <span><i class="signal-cell--amarillo" aria-hidden="true"></i> {{#str}}teacher_legend_yellow, local_incidencias{{/str}}</span>
-                    <span><i class="signal-cell--rojo" aria-hidden="true"></i> {{#str}}teacher_legend_red, local_incidencias{{/str}}</span>
+                <div class="signal-legend weekly-legend" role="list" aria-label="{{#str}}teacher_weekly_by_student, local_incidencias{{/str}}">
+                    <span class="signal-legend__item weekly-legend-item" role="listitem">
+                        <span class="signal-legend__dot weekly-legend-marker weekly-legend-marker--green" aria-hidden="true"></span>
+                        <span>{{#str}}teacher_legend_green, local_incidencias{{/str}}</span>
+                    </span>
+                    <span class="signal-legend__item weekly-legend-item" role="listitem">
+                        <span class="signal-legend__dot weekly-legend-marker weekly-legend-marker--yellow" aria-hidden="true"></span>
+                        <span>{{#str}}teacher_legend_yellow, local_incidencias{{/str}}</span>
+                    </span>
+                    <span class="signal-legend__item weekly-legend-item" role="listitem">
+                        <span class="signal-legend__dot weekly-legend-marker weekly-legend-marker--red" aria-hidden="true"></span>
+                        <span>{{#str}}teacher_legend_red, local_incidencias{{/str}}</span>
+                    </span>
                 </div>
             {{/tienealumnos}}
+            {{#tieneestadocompleto}}
+                <div class="dashboard-panel__footer">
+                    <a class="alert-row__action" href="{{estadocursourl}}">{{#str}}view_full_course_state, local_incidencias{{/str}}</a>
+                </div>
+            {{/tieneestadocompleto}}
         </article>
     </section>
 
@@ -153,7 +243,7 @@
         <div class="dashboard-panel__heading">
             <div>
                 <p class="dashboard-panel__kicker">{{#str}}teacher_anonymous_reports, local_incidencias{{/str}}</p>
-                <h3 id="navilens-title">{{#str}}teacher_navilens_reports, local_incidencias{{/str}}</h3>
+                <h2 id="navilens-title">{{#str}}teacher_navilens_reports, local_incidencias{{/str}}</h2>
             </div>
             <span class="dashboard-panel__count" title="{{#str}}teacher_open_or_followup, local_incidencias{{/str}}">{{avisosnavilensabiertos}}</span>
         </div>
@@ -179,7 +269,17 @@
                             {{#tienetexto}}<p>{{texto}}</p>{{/tienetexto}}
                             <small>{{scope}} · {{fecha}}</small>
                         </div>
-                        <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
+                        <div class="alert-row__actions">
+                            <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
+                            {{#puedeborrar}}
+                                <form method="post" action="{{eliminarurl}}" class="dashboard-delete-form">
+                                    <input type="hidden" name="id" value="{{id}}">
+                                    <input type="hidden" name="action" value="confirm">
+                                    <input type="hidden" name="sesskey" value="{{eliminarsesskey}}">
+                                    <button type="submit" class="dashboard-delete-button" aria-label="{{#str}}navilens_delete, local_incidencias{{/str}}">{{#str}}delete_short, local_incidencias{{/str}}</button>
+                                </form>
+                            {{/puedeborrar}}
+                        </div>
                     </div>
                 {{/avisosnavilens}}
             </div>
@@ -191,7 +291,7 @@
         <div class="dashboard-panel__heading">
             <div>
                 <p class="dashboard-panel__kicker">{{#str}}teacher_overview, local_incidencias{{/str}}</p>
-                <h3>{{#str}}teacher_by_course, local_incidencias{{/str}}</h3>
+                <h2>{{#str}}teacher_by_course, local_incidencias{{/str}}</h2>
             </div>
             <span class="dashboard-panel__muted">{{#str}}teacher_maximum_level, local_incidencias{{/str}}</span>
         </div>

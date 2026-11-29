@@ -8,7 +8,8 @@
      data-action-url="{{actionurl}}"
      data-sesskey="{{sesskey}}"
      data-alumnoid="{{alumnoid}}"
-     data-cursoid="{{cursoid}}">
+     data-cursoid="{{cursoid}}"
+     data-initial-mood="{{initialmood}}">
 
     <div class="faro-lti">
         <div class="faro-bar">
@@ -35,6 +36,7 @@
         sesskey:   app.dataset.sesskey,
         alumnoid:  app.dataset.alumnoid,
         cursoid:   app.dataset.cursoid,
+        initialMood: app.dataset.initialMood,
     };
     const t = key => M.util.get_string(key, "local_incidencias");
     const ta = (key, value) => M.util.get_string(key, "local_incidencias", value);
@@ -101,6 +103,15 @@
     };
 
     const S = { color: null, gravedad: null, flow: null, step: 0, labels: {}, end: null };
+    const initialStates = {
+        green: { color: "verde", gravedad: "leve", flow: "verde" },
+        yellow: { color: "amarillo", gravedad: "moderada", flow: "amarillo" },
+        red: { color: "rojo", gravedad: "grave", flow: null }
+    };
+    const initialState = initialStates[cfg.initialMood];
+    if (initialState) {
+        Object.assign(S, initialState);
+    }
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
     function dots(n, t) {

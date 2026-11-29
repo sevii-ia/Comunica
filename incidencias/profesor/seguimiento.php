@@ -42,6 +42,16 @@ if (!$datos) {
     );
 }
 
+$initialMood = optional_param('initialmood', '', PARAM_ALPHA);
+$initialStates = [
+    'green' => ['color' => 'verde', 'gravedad' => 'leve'],
+    'yellow' => ['color' => 'amarillo', 'gravedad' => 'moderada'],
+    'red' => ['color' => 'rojo', 'gravedad' => 'grave'],
+];
+if (!isset($initialStates[$initialMood])) {
+    $initialMood = '';
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
     $gravedad = required_param('gravedad', PARAM_ALPHA);
@@ -73,10 +83,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $PAGE->set_context(context_system::instance());
-$PAGE->set_url(new moodle_url('/local/incidencias/profesor/seguimiento.php', [
+$pageurlparams = [
     'alumnoid' => $alumnoid,
     'cursoid' => $cursoid,
-]));
+];
+if ($initialMood !== '') {
+    $pageurlparams['initialmood'] = $initialMood;
+}
+$PAGE->set_url(new moodle_url('/local/incidencias/profesor/seguimiento.php', $pageurlparams));
 $PAGE->set_title(get_string('teacher_followup_title', 'local_incidencias', fullname($datos)));
 $PAGE->set_heading('');
 $PAGE->add_body_class('faro-seguimiento-full');
@@ -95,6 +109,7 @@ $templatecontext = [
     'sesskey' => sesskey(),
     'alumnoid' => (int)$datos->userid,
     'cursoid' => (int)$datos->courseid,
+    'initialmood' => $initialMood,
 ];
 
 echo $OUTPUT->header();

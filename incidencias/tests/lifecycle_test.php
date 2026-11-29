@@ -213,4 +213,110 @@ final class lifecycle_test extends \advanced_testcase {
             false
         );
     }
+
+    public function test_only_site_admin_can_use_delete_access_gate(): void {
+        global $USER;
+
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+
+        $this->setAdminUser();
+        local_incidencias_require_delete_access();
+        $this->assertTrue(is_siteadmin($USER->id));
+
+        $teacher = $generator->create_user();
+        $this->setUser($teacher);
+        try {
+            local_incidencias_require_delete_access();
+            $this->fail('A normal teacher must not pass the delete access gate.');
+        } catch (\moodle_exception $exception) {
+            $this->assertInstanceOf(\moodle_exception::class, $exception);
+        }
+
+        $student = $generator->create_user();
+        $this->setUser($student);
+        try {
+            local_incidencias_require_delete_access();
+            $this->fail('A student must not pass the delete access gate.');
+        } catch (\moodle_exception $exception) {
+            $this->assertInstanceOf(\moodle_exception::class, $exception);
+        }
+    }
+
+    public function test_dashboard_incidence_preview_has_total_and_limit(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $teacher = $generator->create_user();
+        $role = $DB->get_record('role', ['shortname' => 'teacher'], '*', MUST_EXIST);
+        role_assign($role->id, $teacher->id, \context_course::instance($course->id)->id);
+        $now = time();
+        for ($index = 0; $index < 7; $index++) {
+            $DB->insert_record('local_incidencias', (object)[
+                'cursoid' => $course->id,
+                'incidencias' => 'Preview ' . $index,
+                'gravedad' => 'leve',
+                'estado' => 'abierta',
+                'timecreated' => $now - $index,
+            ]);
+        }
+
+        $this->setUser($teacher);
+        $colores = [
+            'rojo' => ['bd' => 'grave'],
+            'amarillo' => ['bd' => 'moderada'],
+            'verde' => ['bd' => 'leve'],
+        ];
+        $this->assertSame(7, local_incidencias_count_incidences(
+            $USER, false, $course->id, '', $colores
+        ));
+        $preview = local_incidencias_get_paginated_incidences(
+            $USER, false, $course->id, '', $colores, 5
+        );
+        $this->assertCount(5, $preview);
+        $this->assertGreaterThanOrEqual($preview[0]->timecreated, $preview[1]->timecreated);
+    }
+
+    public function test_weekly_student_preview_is_limited_and_latest_first(): void {
+        global $DB, $USER;
+
+        $this->resetAfterTest();
+        $generator = $this->getDataGenerator();
+        $course = $generator->create_course();
+        $teacher = $generator->create_user();
+        $role = $DB->get_record('role', ['shortname' => 'teacher'], '*', MUST_EXIST);
+        role_assign($role->id, $teacher->id, \context_course::instance($course->id)->id);
+        $now = time();
+        for ($index = 0; $index < 6; $index++) {
+            $student = $generator->create_user([
+                'firstname' => 'Student',
+                'lastname' => (string)$index,
+            ]);
+            $DB->insert_record('local_incidencias', (object)[
+                'cursoid' => $course->id,
+                'incidencias' => 'Weekly ' . $index,
+                'gravedad' => $index === 0 ? 'grave' : 'leve',
+                'estado' => 'abierta',
+                'alumnoasociado' => $student->id,
+                'timecreated' => $now - $index,
+            ]);
+        }
+
+        $this->setUser($teacher);
+        $colores = [
+            'rojo' => ['bd' => 'grave'],
+            'amarillo' => ['bd' => 'moderada'],
+            'verde' => ['bd' => 'leve'],
+        ];
+        $this->assertSame(6, local_incidencias_count_weekly_students(
+            $USER, false, $course->id, '', $colores
+        ));
+        $preview = local_incidencias_get_weekly_students(
+            $USER, false, $course->id, '', $colores, 5
+        );
+        $this->assertCount(5, $preview);
+        $this->assertGreaterThanOrEqual($preview[0]->latestactivity, $preview[1]->latestactivity);
+    }
 }

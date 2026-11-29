@@ -11,7 +11,8 @@ no puede usar el área autenticada.
 ### Consultar incidencias
 
 Desde el área del alumno se pueden consultar los registros disponibles del
-propio usuario y filtrar por curso, gravedad y estado según la pantalla.
+propio usuario en cards responsive. La página no muestra filtros porque el
+alcance ya está limitado a sus propios registros.
 
 ### Crear una incidencia
 
@@ -24,6 +25,13 @@ propio usuario y filtrar por curso, gravedad y estado según la pantalla.
 El registro se crea en estado `abierta`, con el alumno como creador y como
 persona asociada. La petición autenticada incluye la clave de sesión de
 Moodle.
+
+### Acceso desde Área personal
+
+El bloque **Comunica+ · ¿Cómo estoy hoy?** ofrece accesos directos a las tres
+opciones iniciales del flujo. Solo aparece para usuarios autenticados que son
+actores estudiante válidos según `local_incidencias`; el bloque no crea
+incidencias por sí mismo.
 
 ### Escuchar contenido
 
@@ -76,6 +84,17 @@ resolución según la operación.
 Las operaciones de gestión están protegidas por comprobaciones de acceso y
 `sesskey`. No hay un flujo AJAX público para modificar incidencias.
 
+### Historial completo y eliminación administrativa
+
+El panel muestra solo una vista previa de cinco registros. Cuando hay más,
+`Ver todos los seguimientos` abre el historial completo con filtros de curso,
+nivel/color, estado y paginación.
+
+Solo el site administrator ve la acción `Eliminar`. El flujo abre una
+confirmación y después envía un POST con `sesskey`; el endpoint vuelve a
+comprobar el rol administrativo y elimina únicamente la incidencia normal.
+El profesorado y el alumnado no pueden ejecutar esa acción.
+
 ## Administrador
 
 El site administrator dispone de los bypass explícitos implementados para
@@ -86,6 +105,10 @@ global nueva.
 Desde la gestión NaviLens puede asignar un aviso a un curso. Una vez asignado,
 el acceso operativo corresponde al profesorado que tiene `mod/assign:grade` en
 ese curso.
+
+El estado completo del curso también se puede abrir desde `Ver estado
+completo`. La página mantiene la matriz de seis semanas, ordena por actividad
+relevante y pagina los alumnos; el panel principal muestra como máximo diez filas.
 
 ## Flujo NaviLens público
 

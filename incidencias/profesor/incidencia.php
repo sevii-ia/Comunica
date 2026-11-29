@@ -7,6 +7,10 @@ local_incidencias_require_profesor();
 $id = required_param('id', PARAM_INT);
 $returncurso = optional_param('returncurso', 0, PARAM_INT);
 $returncolor = optional_param('returncolor', '', PARAM_ALPHA);
+$returnestado = optional_param('returnestado', '', PARAM_ALPHANUMEXT);
+$returnpage = optional_param('returnpage', 'index', PARAM_ALPHA);
+$returnpagina = max(0, optional_param('returnpagina', 0, PARAM_INT));
+$returnpage = $returnpage === 'historial' ? 'historial' : 'index';
 
 $record = $DB->get_record_sql(
     "SELECT i.*, c.shortname AS cursosname, c.fullname AS cursofullname,
@@ -69,6 +73,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'id' => $id,
                 'returncurso' => $returncurso,
                 'returncolor' => $returncolor,
+                'returnestado' => $returnestado,
+                'returnpage' => $returnpage,
+                'returnpagina' => $returnpagina,
             ]),
             get_string('record_changed_retry', 'local_incidencias'),
             null,
@@ -81,6 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'id' => $id,
             'returncurso' => $returncurso,
             'returncolor' => $returncolor,
+            'returnestado' => $returnestado,
+            'returnpage' => $returnpage,
+            'returnpagina' => $returnpagina,
         ]),
         get_string('status_updated', 'local_incidencias'),
         null,
@@ -91,7 +101,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/incidencias/profesor/incidencia.php', ['id' => $id]));
 $PAGE->set_title(get_string('incident_manage_title', 'local_incidencias'));
-$PAGE->set_heading(get_string('incident_manage_title', 'local_incidencias'));
+$PAGE->set_heading('');
 $csspath = __DIR__ . '/style.css';
 $PAGE->requires->css(new moodle_url('/local/incidencias/profesor/style.css', [
     'v' => file_exists($csspath) ? filemtime($csspath) : 1,
@@ -114,7 +124,7 @@ $transitions = local_incidencias_allowed_transitions()[$record->estado] ?? [];
 echo $OUTPUT->header();
 echo html_writer::start_tag('main', ['class' => 'teacher-dashboard incident-detail', 'aria-labelledby' => 'incident-detail-title']);
 echo html_writer::tag('p', get_string('incident_history_status', 'local_incidencias'), ['class' => 'teacher-dashboard__eyebrow']);
-echo html_writer::tag('h2', get_string('incident_manage_title', 'local_incidencias'), ['id' => 'incident-detail-title']);
+echo html_writer::tag('h1', get_string('incident_manage_title', 'local_incidencias'), ['id' => 'incident-detail-title']);
 echo html_writer::tag('p', get_string('incident_manage_subtitle', 'local_incidencias'), ['class' => 'teacher-dashboard__subtitle']);
 
 $details = [
@@ -137,10 +147,10 @@ foreach ($details as $label => $value) {
     echo html_writer::tag('dd', local_incidencias_escape_plain($value));
 }
 echo html_writer::end_tag('dl');
-echo html_writer::tag('h3', get_string('incident_text_history', 'local_incidencias'));
+echo html_writer::tag('h2', get_string('incident_text_history', 'local_incidencias'));
 echo html_writer::tag('div', format_text((string)$record->incidencias, FORMAT_PLAIN), ['class' => 'incident-detail__text']);
 
-echo html_writer::tag('h3', get_string('incident_actions', 'local_incidencias'));
+echo html_writer::tag('h2', get_string('incident_actions', 'local_incidencias'));
 echo html_writer::start_div('incident-detail__actions');
 foreach ($transitions as $transition) {
     $form = html_writer::start_tag('form', [
@@ -149,6 +159,9 @@ foreach ($transitions as $transition) {
             'id' => $id,
             'returncurso' => $returncurso,
             'returncolor' => $returncolor,
+            'returnestado' => $returnestado,
+            'returnpage' => $returnpage,
+            'returnpagina' => $returnpagina,
         ]))->out(false),
     ]);
     $form .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
@@ -162,12 +175,47 @@ foreach ($transitions as $transition) {
 if (empty($transitions)) {
     echo html_writer::tag('p', get_string('incident_no_transitions', 'local_incidencias'), ['class' => 'dashboard-panel__note']);
 }
+if (is_siteadmin($USER->id)) {
+    $deleteurl = new moodle_url('/local/incidencias/profesor/eliminar.php', [
+        'id' => $id,
+        'returnpage' => $returnpage,
+        'returncurso' => $returncurso,
+        'returncolor' => $returncolor,
+        'returnestado' => $returnestado,
+        'returnpagina' => $returnpagina,
+    ]);
+    $deleteform = html_writer::start_tag('form', [
+        'method' => 'post',
+        'action' => $deleteurl->out(false),
+        'class' => 'dashboard-delete-form',
+    ]);
+    $deleteform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'id', 'value' => $id]);
+    $deleteform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'action', 'value' => 'confirm']);
+    $deleteform .= html_writer::empty_tag('input', ['type' => 'hidden', 'name' => 'sesskey', 'value' => sesskey()]);
+    $deleteform .= html_writer::tag('button', get_string('delete_short', 'local_incidencias'), [
+        'type' => 'submit',
+        'class' => 'dashboard-delete-button',
+        'aria-label' => get_string('delete_incident', 'local_incidencias'),
+    ]);
+    $deleteform .= html_writer::end_tag('form');
+    echo $deleteform;
+}
 echo html_writer::end_div();
-echo html_writer::link(
-    new moodle_url('/local/incidencias/profesor/index.php', [
+if ($returnpage === 'historial') {
+    $backurl = new moodle_url('/local/incidencias/profesor/historial.php', [
         'cursoid' => $returncurso,
         'color' => $returncolor,
-    ]),
+        'estado' => $returnestado,
+        'page' => $returnpagina,
+    ]);
+} else {
+    $backurl = new moodle_url('/local/incidencias/profesor/index.php', [
+        'cursoid' => $returncurso,
+        'color' => $returncolor,
+    ]);
+}
+echo html_writer::link(
+    $backurl,
     get_string('back_to_panel', 'local_incidencias'),
     ['class' => 'alert-row__action']
 );

@@ -51,11 +51,19 @@ Entry point Moodle
   docente.
 - `incidencias/profesor/incidencia.php`: detalle y operaciones sobre una
   incidencia existente.
+- `incidencias/profesor/historial.php`: historial completo paginado con filtros
+  y acciones por registro.
+- `incidencias/profesor/estado_curso.php`: matriz completa de seis semanas,
+  paginada por alumno.
+- `incidencias/profesor/eliminar.php`: confirmación y eliminación POST de una
+  incidencia normal, exclusiva para site administrators.
 - `incidencias/profesor/navilens.php`: gestión docente/administrativa de avisos
   NaviLens.
 - `incidencias/publico.php`: formulario público anónimo para NaviLens.
 - `incidencias/speech.php`: endpoint separado de transcripción legacy; no es
   llamado por el flujo browser actual.
+- `blocks/comunicaplus_checkin/block_comunicaplus_checkin.php`: bloque nativo
+  del Dashboard que enlaza al flujo existente de creación del alumno.
 
 ## Capas y responsabilidades
 
@@ -82,6 +90,19 @@ plantilla. No existe un framework MVC separado.
 
 Las vistas están en `incidencias/templates/`. Incluyen Mustache, CSS de la
 interfaz y JavaScript para pasos guiados, filtros, TTS y dictado público.
+El bloque del Dashboard tiene su propia hoja `blocks/comunicaplus_checkin/styles.css`
+y no inyecta markup mediante JavaScript.
+
+### Bloque del Dashboard
+
+`block_comunicaplus_checkin` solo declara el formato `my` y depende de
+`local_incidencias`. En cada render comprueba `isloggedin()`, invitado,
+site administrator y `local_incidencias_user_is_student()`. Si el usuario no
+es un actor estudiante válido, devuelve contenido vacío. Para un estudiante
+renderiza tres enlaces a `alumno/crear.php` con `initialmood` allowlisted.
+La página `alumno/crear.php` vuelve a validar ese parámetro y únicamente lo
+usa para inicializar la primera pantalla del JavaScript; la gravedad final se
+envía y valida dentro del flujo existente.
 
 ## Modelo de datos
 
@@ -200,11 +221,14 @@ resuelta    → en_proceso
 
 La actualización comprueba el estado esperado en la sentencia condicional y
 mantiene `timemodified`, `timeresolved`, `modifiedby` y `resolvedby` según la
-operación. La implementación actual no expone una eliminación normal de
-incidencias desde el flujo alumno/profesor ni un endpoint AJAX separado para
-borrarlas. La eliminación observada en el código corresponde a la limpieza de
-datos por Moodle Privacy API al borrar el contexto del curso o al desinstalar
-el plugin.
+operación. La eliminación normal solo está disponible para site administrators
+mediante `profesor/eliminar.php`: el endpoint acepta POST, exige `sesskey`,
+recomprueba `is_siteadmin()` y borra únicamente la fila de
+`local_incidencias`. No elimina usuarios, cursos ni avisos NaviLens.
+
+El dashboard muestra un preview de cinco incidencias y diez alumnos ordenados
+por actividad relevante. Las páginas de historial y estado completo usan
+`COUNT` más `LIMIT/OFFSET` y conservan los filtros autorizados.
 
 ## Voz en el navegador
 

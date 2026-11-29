@@ -1,5 +1,6 @@
 <?php
 require_once(__DIR__ . '/../../config.php');
+require_once(__DIR__ . '/lib.php');
 require_once(__DIR__ . '/publiclib.php');
 
 $publicpost = $_SERVER['REQUEST_METHOD'] === 'POST';
@@ -33,7 +34,7 @@ $PAGE->set_context($context);
 $PAGE->set_url(new moodle_url('/local/incidencias/publico.php'));
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title(get_string('public_page_title', 'local_incidencias'));
-$PAGE->set_heading(get_string('public_page_heading', 'local_incidencias'));
+$PAGE->set_heading('');
 $PAGE->requires->css(new moodle_url('/local/incidencias/styles.css', ['v' => 2026112728]));
 local_incidencias_require_js_strings();
 

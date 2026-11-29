@@ -449,6 +449,21 @@ function local_incidencias_require_detail_access(int $courseid): void {
 }
 
 /**
+ * Require site-admin access for destructive normal-incident operations.
+ *
+ * @return void
+ * @throws moodle_exception
+ */
+function local_incidencias_require_delete_access(): void {
+    global $USER;
+
+    require_login();
+    if (!is_siteadmin($USER->id)) {
+        local_incidencias_throw_generic_detail_access();
+    }
+}
+
+/**
  * Enforce the separate NaviLens detail policy.
  */
 function local_incidencias_require_navilens_access(stdClass $record, bool $esadmin): void {

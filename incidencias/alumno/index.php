@@ -8,7 +8,12 @@ local_incidencias_require_student();
 $PAGE->set_context(context_system::instance());
 $PAGE->set_url(new moodle_url('/local/incidencias/alumno/index.php'));
 $PAGE->set_title(get_string('my_followup', 'local_incidencias'));
-$PAGE->set_heading(get_string('my_followup', 'local_incidencias'));
+$PAGE->set_heading('');
+$PAGE->add_body_class('local-incidencias-student-history');
+$csspath = __DIR__ . '/style.css';
+$PAGE->requires->css(new moodle_url('/local/incidencias/alumno/style.css', [
+    'v' => file_exists($csspath) ? filemtime($csspath) : 1,
+]));
 
 $filtroGravedad = optional_param('gravedad', '', PARAM_ALPHA);
 $filtroEstado = optional_param('estado', '', PARAM_ALPHANUMEXT);
@@ -67,77 +72,39 @@ $registros = $DB->get_records_sql(
     $params
 );
 
-$cursos = $DB->get_records_sql(
-    "SELECT id, shortname, fullname
-       FROM {course}
-      WHERE id {$courseinsql}
-   ORDER BY shortname ASC, fullname ASC",
-    $courseparams
-);
-
 echo $OUTPUT->header();
 $crearUrl = new moodle_url('/local/incidencias/alumno/crear.php');
-$formUrl = new moodle_url('/local/incidencias/alumno/index.php');
-echo html_writer::start_div('container-fluid py-3');
-echo html_writer::start_div('d-flex justify-content-between align-items-center flex-wrap mb-3');
+echo html_writer::start_div('container-fluid py-3 student-history-page');
+echo html_writer::start_div('student-history-header');
+echo html_writer::start_div('student-history-header__copy');
+echo html_writer::tag('p', get_string('my_followup', 'local_incidencias'), ['class' => 'student-history-eyebrow']);
+echo html_writer::tag('h1', get_string('my_followup', 'local_incidencias'), ['class' => 'student-history-title']);
 echo html_writer::tag(
     'p',
     get_string('student_greeting', 'local_incidencias', fullname($USER)),
-    ['class' => 'text-muted mb-2 mb-md-0']
+    ['class' => 'student-history-subtitle']
 );
-echo html_writer::link($crearUrl, '+ ' . get_string('new_followup', 'local_incidencias'), ['class' => 'btn btn-primary']);
+echo html_writer::end_div();
+echo html_writer::link($crearUrl, '+ ' . get_string('new_followup', 'local_incidencias'), [
+    'class' => 'btn btn-primary student-history-new',
+]);
 echo html_writer::end_div();
 
-echo html_writer::start_tag('form', [
-    'method' => 'get',
-    'action' => $formUrl->out(false),
-    'class' => 'card card-body bg-light mb-4',
-]);
-echo html_writer::start_div('row align-items-end');
-echo html_writer::start_div('col-md-4 mb-2 mb-md-0');
-echo html_writer::tag('label', get_string('course', 'local_incidencias'), ['for' => 'filtro-curso', 'class' => 'font-weight-bold']);
-$cursoOptions = [0 => get_string('all_courses', 'local_incidencias')];
-foreach ($cursos as $curso) {
-    $cursoOptions[(int)$curso->id] = format_string($curso->shortname ?: $curso->fullname);
-}
-echo html_writer::select($cursoOptions, 'cursoid', $filtroCursoid, false, [
-    'id' => 'filtro-curso', 'class' => 'form-control custom-select',
-]);
-echo html_writer::end_div();
-echo html_writer::start_div('col-md-3 mb-2 mb-md-0');
-echo html_writer::tag('label', get_string('severity_level_color', 'local_incidencias'), ['for' => 'filtro-gravedad', 'class' => 'font-weight-bold']);
-echo html_writer::select($gravedadesValidas, 'gravedad', $filtroGravedad, false, [
-    'id' => 'filtro-gravedad', 'class' => 'form-control custom-select',
-]);
-echo html_writer::end_div();
-echo html_writer::start_div('col-md-3 mb-2 mb-md-0');
-echo html_writer::tag('label', get_string('status', 'local_incidencias'), ['for' => 'filtro-estado', 'class' => 'font-weight-bold']);
-echo html_writer::select($estadosValidos, 'estado', $filtroEstado, false, [
-    'id' => 'filtro-estado', 'class' => 'form-control custom-select',
-]);
-echo html_writer::end_div();
-echo html_writer::start_div('col-md-2');
-echo html_writer::tag('button', get_string('filter', 'local_incidencias'), ['type' => 'submit', 'class' => 'btn btn-secondary btn-block']);
-echo html_writer::end_div();
-echo html_writer::end_div();
-echo html_writer::end_tag('form');
+echo html_writer::tag('h2', get_string('my_records', 'local_incidencias'), ['class' => 'student-history-section-title']);
 
 if (empty($registros)) {
-    echo $OUTPUT->notification(
-        get_string('student_empty', 'local_incidencias'),
-        \core\output\notification::NOTIFY_INFO
-    );
+    echo html_writer::start_div('student-history-empty', [
+        'role' => 'status',
+        'aria-live' => 'polite',
+    ]);
+    echo html_writer::tag('span', '✓', ['class' => 'student-history-empty__icon', 'aria-hidden' => 'true']);
+    echo html_writer::tag('p', get_string('student_empty', 'local_incidencias'));
+    echo html_writer::link($crearUrl, '+ ' . get_string('new_followup', 'local_incidencias'), [
+        'class' => 'student-history-empty__action',
+    ]);
+    echo html_writer::end_div();
 } else {
-    $table = new html_table();
-    $table->head = [
-        get_string('date', 'local_incidencias'),
-        get_string('course', 'local_incidencias'),
-        get_string('severity', 'local_incidencias'),
-        get_string('status', 'local_incidencias'),
-        get_string('registered_by', 'local_incidencias'),
-        get_string('detail', 'local_incidencias'),
-    ];
-    $table->attributes['class'] = 'table table-striped table-hover generaltable';
+    $cards = html_writer::start_div('student-history-cards');
     foreach ($registros as $reg) {
         $gravedad = $reg->gravedad === 'media' ? 'moderada' : $reg->gravedad;
         if ($gravedad === 'grave') {
@@ -159,16 +126,43 @@ if (empty($registros)) {
         }
         $curso = format_string($reg->cursosname ?: $reg->cursofullname);
         $detalle = preg_replace('/^\[Reportado por:.*?\]\s*/u', '', (string)$reg->incidencias);
-        $table->data[] = [
-            userdate($reg->timecreated, '%d/%m/%Y %H:%M'),
-            $curso,
-            $badgeGravedad,
-            s($estadoTexto),
-            $origen,
-            s(trim(strip_tags($detalle))),
-        ];
+        $estadoClase = [
+            'abierta' => 'pending',
+            'en_proceso' => 'inprogress',
+            'resuelta' => 'resolved',
+        ][$reg->estado] ?? 'unknown';
+        $estadoBadge = html_writer::tag('span', s($estadoTexto), [
+            'class' => 'student-history-status student-history-status--' . $estadoClase,
+        ]);
+        $cards .= html_writer::start_tag('article', ['class' => 'student-history-card']);
+        $cards .= html_writer::start_tag('dl', ['class' => 'student-history-card__meta']);
+        $cards .= html_writer::tag('div',
+            html_writer::tag('dt', get_string('date', 'local_incidencias'))
+            . html_writer::tag('dd', userdate($reg->timecreated, '%d/%m/%Y %H:%M'))
+        );
+        $cards .= html_writer::tag('div',
+            html_writer::tag('dt', get_string('course', 'local_incidencias'))
+            . html_writer::tag('dd', $curso)
+        );
+        $cards .= html_writer::end_tag('dl');
+        $cards .= html_writer::start_div('student-history-card__badges');
+        $cards .= $badgeGravedad;
+        $cards .= $estadoBadge;
+        $cards .= html_writer::end_div();
+        $cards .= html_writer::start_tag('dl', ['class' => 'student-history-card__facts']);
+        $cards .= html_writer::tag('div',
+            html_writer::tag('dt', get_string('registered_by', 'local_incidencias'))
+            . html_writer::tag('dd', $origen)
+        );
+        $cards .= html_writer::tag('div',
+            html_writer::tag('dt', get_string('detail', 'local_incidencias'))
+            . html_writer::tag('dd', s(trim(strip_tags($detalle))), ['class' => 'student-history-card__detail'])
+        );
+        $cards .= html_writer::end_tag('dl');
+        $cards .= html_writer::end_tag('article');
     }
-    echo html_writer::table($table);
+    $cards .= html_writer::end_div();
+    echo $cards;
 }
 
 echo html_writer::end_div();

@@ -1,0 +1,86 @@
+{{! Página completa del estado del curso - local_incidencias }}
+<main class="teacher-dashboard" aria-labelledby="course-state-title">
+    <div class="teacher-dashboard__topbar">
+        <div>
+            <p class="teacher-dashboard__eyebrow">{{#str}}teacher_weekly_evolution, local_incidencias{{/str}}</p>
+            <h1 id="course-state-title">{{#str}}course_state_page_title, local_incidencias{{/str}}</h1>
+            <p class="teacher-dashboard__subtitle">{{docentenombre}} · {{nombrecurso}}</p>
+        </div>
+        <a class="teacher-dashboard__new" href="{{volverurl}}">{{#str}}back_to_panel, local_incidencias{{/str}}</a>
+    </div>
+
+    <p class="dashboard-panel__note">{{#str}}course_state_page_subtitle, local_incidencias{{/str}} · {{alumnostexto}}</p>
+
+    <form class="teacher-dashboard__filters" method="get" action="{{formurl}}">
+        <label for="teacher-state-filter-course">
+            <span>{{#str}}course, local_incidencias{{/str}}</span>
+            <select id="teacher-state-filter-course" name="cursoid">
+                <option value="0">{{#str}}all_courses, local_incidencias{{/str}}</option>
+                {{#cursos}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cursos}}
+            </select>
+        </label>
+        <label for="teacher-state-filter-color">
+            <span>{{#str}}severity_level_color, local_incidencias{{/str}}</span>
+            <select id="teacher-state-filter-color" name="color">
+                <option value="">{{#str}}all_colours, local_incidencias{{/str}}</option>
+                {{#colores}}
+                    <option value="{{valor}}" {{#selected}}selected{{/selected}}>{{etiqueta}}</option>
+                {{/colores}}
+            </select>
+        </label>
+        <button class="teacher-dashboard__filter-button" type="submit">{{#str}}apply_filters, local_incidencias{{/str}}</button>
+    </form>
+
+    <section class="dashboard-panel dashboard-panel--signals" aria-labelledby="course-state-table-title">
+        <div class="dashboard-panel__heading">
+            <div>
+                <p class="dashboard-panel__kicker">{{#str}}teacher_weekly_evolution, local_incidencias{{/str}}</p>
+                <h2 id="course-state-table-title">{{#str}}teacher_course_state, local_incidencias{{/str}} <span>({{#str}}teacher_last_six_weeks, local_incidencias{{/str}})</span></h2>
+            </div>
+            <span class="dashboard-panel__count">{{totalalumnos}}</span>
+        </div>
+
+        {{^tienealumnos}}
+            <div class="dashboard-empty dashboard-empty--compact">
+                <p>{{#str}}teacher_not_enough_students, local_incidencias{{/str}}</p>
+            </div>
+        {{/tienealumnos}}
+
+        {{#tienealumnos}}
+            <div class="signal-table">
+                <table class="signal-table__grid">
+                    <caption class="faro-sr-only">{{#str}}teacher_weekly_by_student, local_incidencias{{/str}}</caption>
+                    <thead>
+                        <tr class="signal-table__head">
+                            <th scope="col">{{#str}}student, local_incidencias{{/str}}</th>
+                            {{#semanalabels}}
+                                <th scope="col" title="{{#str}}teacher_week_from, local_incidencias{{/str}} {{fecha}}">{{label}}</th>
+                            {{/semanalabels}}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#alumnos}}
+                            <tr class="signal-table__row">
+                                <th scope="row">{{nombre}}</th>
+                                {{#semanas}}
+                                    <td><span class="signal-cell signal-cell--{{clase}}" role="img" title="{{titulo}}" aria-label="{{titulo}}"></span></td>
+                                {{/semanas}}
+                            </tr>
+                        {{/alumnos}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="signal-legend">
+                <span><i class="signal-cell--verde" aria-hidden="true"></i> {{#str}}teacher_legend_green, local_incidencias{{/str}}</span>
+                <span><i class="signal-cell--amarillo" aria-hidden="true"></i> {{#str}}teacher_legend_yellow, local_incidencias{{/str}}</span>
+                <span><i class="signal-cell--rojo" aria-hidden="true"></i> {{#str}}teacher_legend_red, local_incidencias{{/str}}</span>
+            </div>
+        {{/tienealumnos}}
+
+        {{#pagination}}
+            <div class="dashboard-pagination">{{{pagination}}}</div>
+        {{/pagination}}
+    </section>
+</main>

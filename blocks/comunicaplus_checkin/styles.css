@@ -1,0 +1,175 @@
+.block_comunicaplus_checkin .comunicaplus-checkin {
+    padding: 2px 0;
+    color: #173d47;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__title {
+    margin: 0 0 6px;
+    color: #173d47;
+    font-size: 1.15rem;
+    font-weight: 800;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__description {
+    margin: 0 0 14px;
+    color: #4f6f76;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__teacher-form {
+    display: grid;
+    gap: 10px;
+    margin: 0 0 14px;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__teacher-form label {
+    display: grid;
+    gap: 5px;
+    color: #173d47;
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__teacher-form select,
+.block_comunicaplus_checkin .comunicaplus-checkin__submit {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__teacher-form select {
+    min-width: 0;
+    padding: 8px 10px;
+    border: 1px solid #b9d5d8;
+    border-radius: 8px;
+    background: #fff;
+    color: #173d47;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__submit {
+    padding: 8px 12px;
+    border: 1px solid #174f5c;
+    border-radius: 8px;
+    background: #174f5c;
+    color: #fff;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__message {
+    margin: 0 0 14px;
+    color: #4f6f76;
+    font-size: 0.84rem;
+    line-height: 1.45;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__mood-title {
+    margin: 0 0 8px;
+    color: #173d47;
+    font-size: 0.9rem;
+    font-weight: 800;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__mood-title:focus {
+    outline: 3px solid #174f5c;
+    outline-offset: 3px;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__preview-list {
+    margin: 0;
+    padding-left: 20px;
+    color: #173d47;
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choice {
+    display: flex;
+    min-width: 0;
+    min-height: 68px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 5px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #173d47;
+    font-size: 0.78rem;
+    font-weight: 800;
+    line-height: 1.15;
+    text-align: center;
+    text-decoration: none;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choice.is-green {
+    border-color: #b9dfc1;
+    background: #edf8ef;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choice.is-yellow {
+    border-color: #f0d891;
+    background: #fff9e8;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choice.is-red {
+    border-color: #efb9b4;
+    background: #fff0ee;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choice:hover,
+.block_comunicaplus_checkin .comunicaplus-checkin__choice:focus-visible {
+    border-color: #174f5c;
+    color: #174f5c;
+    text-decoration: none;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__choice:focus-visible,
+.block_comunicaplus_checkin .comunicaplus-checkin__teacher-form select:focus-visible,
+.block_comunicaplus_checkin .comunicaplus-checkin__submit:focus-visible {
+    outline: 3px solid #174f5c;
+    outline-offset: 3px;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__icon {
+    font-size: 1.45rem;
+    line-height: 1;
+}
+
+.block_comunicaplus_checkin .comunicaplus-checkin__label {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 420px) {
+    .block_comunicaplus_checkin .comunicaplus-checkin__choices {
+        gap: 6px;
+    }
+
+    .block_comunicaplus_checkin .comunicaplus-checkin__choice {
+        min-height: 64px;
+        font-size: 0.74rem;
+    }
+}
+
+@media (forced-colors: active) {
+    .block_comunicaplus_checkin .comunicaplus-checkin__choice,
+    .block_comunicaplus_checkin .comunicaplus-checkin__teacher-form select,
+    .block_comunicaplus_checkin .comunicaplus-checkin__submit {
+        border: 2px solid ButtonText;
+        forced-color-adjust: auto;
+    }
+
+    .block_comunicaplus_checkin .comunicaplus-checkin__choice:focus-visible,
+    .block_comunicaplus_checkin .comunicaplus-checkin__teacher-form select:focus-visible,
+    .block_comunicaplus_checkin .comunicaplus-checkin__submit:focus-visible,
+    .block_comunicaplus_checkin .comunicaplus-checkin__mood-title:focus {
+        outline-color: Highlight;
+    }
+}

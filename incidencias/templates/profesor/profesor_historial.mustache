@@ -1,0 +1,94 @@
+{{! Página completa del historial docente - local_incidencias }}
+<main class="teacher-dashboard" aria-labelledby="teacher-history-title">
+    <div class="teacher-dashboard__topbar">
+        <div>
+            <p class="teacher-dashboard__eyebrow">{{#str}}teacher_history, local_incidencias{{/str}}</p>
+            <h1 id="teacher-history-title">{{#str}}history_page_title, local_incidencias{{/str}}</h1>
+            <p class="teacher-dashboard__subtitle">{{docentenombre}} · {{nombrecurso}}</p>
+        </div>
+        <a class="teacher-dashboard__new" href="{{volverurl}}">{{#str}}back_to_panel, local_incidencias{{/str}}</a>
+    </div>
+
+    <p class="dashboard-panel__note">{{#str}}history_page_subtitle, local_incidencias{{/str}}</p>
+
+    <form class="teacher-dashboard__filters" method="get" action="{{formurl}}">
+        <label for="teacher-history-filter-course">
+            <span>{{#str}}course, local_incidencias{{/str}}</span>
+            <select id="teacher-history-filter-course" name="cursoid">
+                <option value="0">{{#str}}all_courses, local_incidencias{{/str}}</option>
+                {{#cursos}}
+                    <option value="{{id}}" {{#selected}}selected{{/selected}}>{{name}}</option>
+                {{/cursos}}
+            </select>
+        </label>
+        <label for="teacher-history-filter-color">
+            <span>{{#str}}severity_level_color, local_incidencias{{/str}}</span>
+            <select id="teacher-history-filter-color" name="color">
+                <option value="">{{#str}}all_colours, local_incidencias{{/str}}</option>
+                {{#colores}}
+                    <option value="{{valor}}" {{#selected}}selected{{/selected}}>{{etiqueta}}</option>
+                {{/colores}}
+            </select>
+        </label>
+        <label for="teacher-history-filter-status">
+            <span>{{#str}}status, local_incidencias{{/str}}</span>
+            <select id="teacher-history-filter-status" name="estado">
+                <option value="">{{#str}}all_statuses, local_incidencias{{/str}}</option>
+                {{#estados}}
+                    <option value="{{valor}}" {{#selected}}selected{{/selected}}>{{etiqueta}}</option>
+                {{/estados}}
+            </select>
+        </label>
+        <button class="teacher-dashboard__filter-button" type="submit">{{#str}}apply_filters, local_incidencias{{/str}}</button>
+    </form>
+
+    <section class="dashboard-panel dashboard-panel--alerts" aria-labelledby="teacher-history-list-title">
+        <div class="dashboard-panel__heading">
+            <div>
+                <p class="dashboard-panel__kicker">{{#str}}teacher_history, local_incidencias{{/str}}</p>
+                <h2 id="teacher-history-list-title">{{#str}}teacher_records, local_incidencias{{/str}}</h2>
+            </div>
+            <span class="dashboard-panel__count">{{totalincidencias}}</span>
+        </div>
+
+        {{^tieneavisos}}
+            <div class="dashboard-empty">
+                <span aria-hidden="true">✓</span>
+                <p>{{#str}}teacher_no_records, local_incidencias{{/str}}</p>
+            </div>
+        {{/tieneavisos}}
+
+        {{#tieneavisos}}
+            <div class="alert-list">
+                {{#avisos}}
+                    <div class="alert-row">
+                        <span class="severity-dot severity-dot--{{clasegravedad}}" aria-hidden="true"></span>
+                        <div class="alert-row__content">
+                            <div class="alert-row__title-line">
+                                <strong>{{persona}}</strong>
+                                <span class="status-pill status-pill--{{estado}}">{{estadolabel}}</span>
+                            </div>
+                            <p>{{descripcion}}</p>
+                            <small>{{curso}} · {{fecha}} · {{gravedadlabel}}</small>
+                        </div>
+                        <div class="alert-row__actions">
+                            <a class="alert-row__action" href="{{gestionarurl}}">{{#str}}teacher_view_manage, local_incidencias{{/str}}</a>
+                            {{#puedeborrar}}
+                                <form method="post" action="{{eliminarurl}}" class="dashboard-delete-form">
+                                    <input type="hidden" name="id" value="{{id}}">
+                                    <input type="hidden" name="action" value="confirm">
+                                    <input type="hidden" name="sesskey" value="{{eliminarsesskey}}">
+                                    <button type="submit" class="dashboard-delete-button" aria-label="{{#str}}delete_incident, local_incidencias{{/str}}">{{#str}}delete_short, local_incidencias{{/str}}</button>
+                                </form>
+                            {{/puedeborrar}}
+                        </div>
+                    </div>
+                {{/avisos}}
+            </div>
+        {{/tieneavisos}}
+
+        {{#pagination}}
+            <div class="dashboard-pagination">{{{pagination}}}</div>
+        {{/pagination}}
+    </section>
+</main>

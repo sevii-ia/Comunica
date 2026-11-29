@@ -34,12 +34,16 @@ Comunica+ aborda situaciones en las que una comunicación escolar necesita ser:
 
 ## Funcionalidades
 
-- Área del alumno con consulta de registros y filtros.
+- Área del alumno con consulta de registros mediante cards responsive.
 - Flujo guiado de seguimiento del alumno, con una pregunta por paso.
 - Registro de seguimiento por parte del profesor para un alumno activo del
   curso.
 - Panel docente con incidencias, métricas, evolución semanal y avisos NaviLens.
+- Preview compacto de cinco incidencias y diez alumnos relevantes, con páginas
+  completas paginadas.
 - Gestión de estados `abierta`, `en_proceso` y `resuelta`.
+- Eliminación de incidencias normales exclusivamente por site administrators,
+  con confirmación y POST protegido por `sesskey`.
 - Flujo público NaviLens anónimo con perspectiva, causa, ubicación y texto
   opcional.
 - Asignación de avisos NaviLens a un curso por parte del administrador.
@@ -49,6 +53,7 @@ Comunica+ aborda situaciones en las que una comunicación escolar necesita ser:
 - Fallback manual cuando el navegador no ofrece reconocimiento de voz.
 - Traducciones Moodle en inglés y español.
 - Integración con Moodle Privacy API.
+- Bloque nativo de Moodle para el Dashboard con acceso rápido a “¿Cómo estoy hoy?” para alumnado autorizado.
 
 ## Roles
 
@@ -83,7 +88,7 @@ autenticado sin relación de alumno o capability docente son rechazados.
 
 1. El alumno entra en el área de Comunica+.
 2. Moodle comprueba la matrícula activa y la relación de estudiante.
-3. El alumno consulta sus registros por curso, gravedad y estado.
+3. El alumno consulta sus registros en cards responsive dentro de su alcance.
 4. En el flujo de creación selecciona cómo se encuentra y responde a las
    preguntas guiadas.
 5. Puede añadir una nota opcional editable.
@@ -210,7 +215,10 @@ incidencias/
 ├── speech.php              # endpoint legacy de transcripción
 └── tests/                  # tests Moodle PHPUnit
 scripts/
-└── build-plugin-package.ps1
+├── build-plugin-package.ps1
+└── build-block-package.ps1
+blocks/
+└── comunicaplus_checkin/  # bloque del Dashboard / Área personal
 speech/
 ├── app.py                 # servicio legacy FastAPI + faster-whisper
 ├── Dockerfile
@@ -384,6 +392,16 @@ El script lee la versión de `incidencias/version.php` y genera
 `dist/local_incidencias_<version>.zip`. También valida que el primer entry sea
 `incidencias/`, que no exista un wrapper duplicado y que el paquete no incluya
 tests, `leng/`, metadata git ni el servicio `speech/`.
+
+El bloque del Dashboard se empaqueta por separado con:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass `
+  -File .\scripts\build-block-package.ps1
+```
+
+Esto genera `dist/block_comunicaplus_checkin_<version>.zip` con la raíz
+`comunicaplus_checkin/`.
 
 ## Limitaciones conocidas
 

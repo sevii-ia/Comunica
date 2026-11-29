@@ -24,6 +24,40 @@ una versión de PHP separada de Moodle.
 4. Subir el ZIP y confirmar que el tipo es **Local**.
 5. Completar la actualización de la base de datos que solicite Moodle.
 
+## Bloque del Dashboard “¿Cómo estoy hoy?”
+
+El bloque es un plugin Moodle separado y depende de `local_incidencias`. No se
+debe combinar con el ZIP del plugin local.
+
+1. Construir el paquete del bloque desde la raíz del repositorio:
+
+   ```powershell
+   powershell.exe -NoProfile -ExecutionPolicy Bypass `
+     -File .\scripts\build-block-package.ps1
+   ```
+
+2. Tomar `dist/block_comunicaplus_checkin_<version>.zip`.
+3. En Moodle abrir **Administración del sitio → Plugins → Instalar plugins**.
+4. Subir el ZIP y confirmar que el tipo es **Bloque**.
+5. Para configurar la disposición por defecto, abrir **Administración del
+   sitio → Apariencia → Página por defecto de Área personal/Dashboard**.
+6. Activar la edición, elegir **Añadir un bloque** y seleccionar
+   **Comunica+**.
+7. Guardar la disposición y pulsar **Restablecer Dashboard para todos los
+   usuarios** cuando se quiera aplicar esa disposición a los dashboards
+   existentes. Los textos exactos pueden variar ligeramente según la versión
+   y el idioma de Moodle.
+
+El bloque solo muestra su contenido a usuarios autenticados que pasan la
+misma comprobación de estudiante de `local_incidencias`. Profesores que no
+sean también alumnos, invitados, usuarios genéricos y site administrators no
+ven el contenido.
+
+Las opciones del bloque enlazan al flujo existente
+`/local/incidencias/alumno/crear.php` mediante un parámetro `initialmood`
+allowlisted (`green`, `yellow`, `red`). El bloque no crea incidencias ni
+duplica las preguntas del flujo.
+
 El ZIP tiene una única carpeta raíz `incidencias/`, que debe instalarse como:
 
 ```text

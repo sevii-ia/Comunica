@@ -29,6 +29,11 @@ if (!isset($cursosAlumno[$cursoid])) {
     $cursoid = $cursoDefaultId;
 }
 
+$initialMood = optional_param('initialmood', '', PARAM_ALPHA);
+if (!in_array($initialMood, ['green', 'yellow', 'red'], true)) {
+    $initialMood = '';
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     require_sesskey();
 
@@ -121,6 +126,7 @@ $templatecontext = [
     'actionurl' => (new moodle_url('/local/incidencias/alumno/crear.php'))->out(false),
     'sesskey' => sesskey(),
     'cursoid' => $cursoid,
+    'initialmood' => $initialMood,
 ];
 
 echo $OUTPUT->header();
