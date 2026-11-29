@@ -40,6 +40,10 @@ try {
     $stagedPlugin = Join-Path $stagingRoot 'comunicaplus_checkin'
     Copy-Item -LiteralPath $pluginSource -Destination $stagedPlugin -Recurse
 
+    if (-not (Test-Path -LiteralPath (Join-Path $stagedPlugin 'LICENSE') -PathType Leaf)) {
+        throw 'Package source must contain comunicaplus_checkin/LICENSE'
+    }
+
     Add-Type -AssemblyName System.IO.Compression
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $zipStream = [System.IO.File]::Open(
@@ -100,6 +104,9 @@ try {
     }
     if (-not ($entryNames | Where-Object { $_ -eq 'comunicaplus_checkin/version.php' })) {
         throw 'Package does not contain comunicaplus_checkin/version.php'
+    }
+    if (-not ($entryNames | Where-Object { $_ -eq 'comunicaplus_checkin/LICENSE' })) {
+        throw 'Package does not contain comunicaplus_checkin/LICENSE'
     }
     if ($entryNames | Where-Object { $_ -match '\\' }) {
         throw 'Package contains Windows-style ZIP member paths'

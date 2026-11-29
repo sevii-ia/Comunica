@@ -40,6 +40,10 @@ try {
     $stagedPlugin = Join-Path $stagingRoot 'incidencias'
     Copy-Item -LiteralPath $pluginSource -Destination $stagedPlugin -Recurse
 
+    if (-not (Test-Path -LiteralPath (Join-Path $stagedPlugin 'LICENSE') -PathType Leaf)) {
+        throw 'Package source must contain incidencias/LICENSE'
+    }
+
     foreach ($excludedPath in @(
         (Join-Path $stagedPlugin 'leng'),
         (Join-Path $stagedPlugin 'tests')
@@ -126,6 +130,9 @@ try {
     $fileEntries = @($entryNames | Where-Object { -not $_.EndsWith('/') })
     if (-not ($fileEntries | Where-Object { $_ -eq 'incidencias/version.php' })) {
         throw 'Package does not contain incidencias/version.php'
+    }
+    if (-not ($fileEntries | Where-Object { $_ -eq 'incidencias/LICENSE' })) {
+        throw 'Package does not contain incidencias/LICENSE'
     }
     if ($entryNames | Where-Object { $_ -match '\\' }) {
         throw 'Package contains Windows-style ZIP member paths'

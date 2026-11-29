@@ -401,5 +401,8 @@ Esto genera `dist/block_comunicaplus_checkin_<version>.zip` con la raíz
 
 ## Licencia
 
-No se ha encontrado un archivo `LICENSE` en el repositorio. No se debe asumir
-una licencia concreta hasta que el propietario del proyecto la declare.
+Comunica+ se distribuye bajo la licencia **GNU General Public License v3.0 o posterior (GPL-3.0-or-later)**.
+
+Esto permite usar, estudiar, modificar y redistribuir el software bajo los términos de la GNU GPL.
+
+Consulta el archivo [LICENSE](LICENSE) para ver el texto completo de la licencia.

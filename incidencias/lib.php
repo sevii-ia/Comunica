@@ -1,4 +1,11 @@
 <?php
+/**
+ * Comunica+ local Moodle plugin component.
+ *
+ * @package    local_incidencias
+ * @copyright  2026 Comunica+
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 defined('MOODLE_INTERNAL') || die();
 
 function local_incidencias_extend_navigation(global_navigation $navigation) {

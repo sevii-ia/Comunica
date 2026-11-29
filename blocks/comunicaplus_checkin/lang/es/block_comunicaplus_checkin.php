@@ -1,4 +1,11 @@
 <?php
+/**
+ * Comunica+ Dashboard check-in block component.
+ *
+ * @package    block_comunicaplus_checkin
+ * @copyright  2026 Comunica+
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
 
 $string['pluginname'] = 'Comunica+';
 $string['checkin_title'] = '¿Cómo estoy hoy?';
