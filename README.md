@@ -402,6 +402,8 @@ Esto genera `dist/block_comunicaplus_checkin_<version>.zip` con la raíz
 
 ## Licencia
 
+Copyright (C) 2026 Vsevolod Zyabkin.
+
 Comunica+ se distribuye bajo la licencia **GNU General Public License v3.0 o posterior (GPL-3.0-or-later)**.
 
 Esto permite usar, estudiar, modificar y redistribuir el software bajo los términos de la GNU GPL.
